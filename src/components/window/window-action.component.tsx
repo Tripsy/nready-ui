@@ -2,13 +2,13 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { dispatchFilterReset } from '@/app/(dashboard)/_events/data-table-filter-reset.event';
 import { ActionButton } from '@/components/action-button.component';
 import { LoadingComponent } from '@/components/status.component';
 import { ApiError } from '@/exceptions/api.error';
 import ValueError from '@/exceptions/value.error';
 import { replaceVars } from '@/helpers/string.helper';
 import { invalidateWindowEntries } from '@/helpers/window.helper';
+import { useRefreshDataTable } from '@/hooks/use-refresh-data-table.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 import { useToast } from '@/providers/toast.provider';
 import { useModalStore } from '@/stores/window.store';
@@ -34,6 +34,7 @@ export function WindowAction<WindowEntry extends WindowEntryType>({
 	const queryClient = useQueryClient();
 
 	const { getWindow, close } = useModalStore();
+	const refreshDataTable = useRefreshDataTable();
 
 	const windowConfig = getWindow(uid);
 	const windowDefinition = windowConfig?.definition;
@@ -117,8 +118,10 @@ export function WindowAction<WindowEntry extends WindowEntryType>({
 					detail: fetchResponse?.message,
 				});
 
+				// Reloaded rather than reset: the editor keeps the filters, search and page they were
+				// working in. Only the filters' own Reset button clears them
 				if (windowConfig.section === DataSourceSectionEnum.DASHBOARD) {
-					dispatchFilterReset(
+					void refreshDataTable(
 						windowConfig.dataSource as DataSourceKey,
 					);
 				}

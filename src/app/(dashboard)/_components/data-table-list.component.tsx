@@ -162,6 +162,41 @@ export default function DataTableList(props: { dataKey: string }) {
 	const totalRecords = data?.pagination?.total ?? 0;
 
 	/*
+	 * A reload keeps the page the editor was on, so removing the last row of the last page
+	 * leaves that page empty. Step back to the last page that still has rows (the first, when
+	 * nothing matches any more) instead of showing an empty table with rows behind it.
+	 */
+	useEffect(() => {
+		if (
+			!data ||
+			isFetching ||
+			entries.length > 0 ||
+			tableState.first === 0 ||
+			tableState.rows <= 0
+		) {
+			return;
+		}
+
+		const lastPageFirst =
+			totalRecords > 0
+				? Math.floor((totalRecords - 1) / tableState.rows) *
+					tableState.rows
+				: 0;
+
+		if (lastPageFirst !== tableState.first) {
+			updateTableState({ first: lastPageFirst });
+		}
+	}, [
+		data,
+		isFetching,
+		entries.length,
+		totalRecords,
+		tableState.first,
+		tableState.rows,
+		updateTableState,
+	]);
+
+	/*
 	 * Both `single` and `multiple` tables select rows; only a `null` selectionMode opts a
 	 * table out of selection entirely. `multiple` additionally gets a checkbox column and
 	 * `toggle` selection behavior so several rows can be picked at once - `single` selects

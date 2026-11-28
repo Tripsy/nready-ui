@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { dispatchFilterReset } from '@/app/(dashboard)/_events/data-table-filter-reset.event';
 import {
 	ErrorComponent,
 	LoadingComponent,
@@ -15,6 +14,7 @@ import {
 	replaceVars,
 	translateEnumLabel,
 } from '@/helpers/string.helper';
+import { useRefreshDataTable } from '@/hooks/use-refresh-data-table.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 import {
 	type InvoiceModel,
@@ -58,6 +58,7 @@ export function StatusTransitionInvoice({
 	const { close } = useModalStore();
 
 	const { showToast } = useToast();
+	const refreshDataTable = useRefreshDataTable();
 
 	const { isTranslationLoading, translations } =
 		useTranslation(TRANSLATION_KEYS);
@@ -112,7 +113,7 @@ export function StatusTransitionInvoice({
 				detail: messageFor(status, 'success'),
 			});
 
-			dispatchFilterReset('invoice');
+			void refreshDataTable('invoice');
 
 			close();
 		} catch (error) {
