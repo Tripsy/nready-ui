@@ -25,6 +25,7 @@ import {
 	requestUpdateStatus,
 } from '@/helpers/services.helper';
 import {
+	calcNetAmount,
 	enumTranslationKeys,
 	replaceVars,
 	translateEnumLabel,
@@ -115,11 +116,15 @@ class CashFlowValidator extends BaseValidator<typeof validatorMessages> {
 				CashFlowMethodEnum,
 				this.getMessage('invalid_method'),
 			),
-			amount: this.validateNumber(this.getMessage('invalid_amount'), {
-				required: true,
-				onlyPositive: false,
-				allowDecimals: 2,
-			}),
+			// VAT included - the total on the receipt; sent as net, see `prepareParamsFromFormValues`
+			gross_amount: this.validateNumber(
+				this.getMessage('invalid_amount'),
+				{
+					required: true,
+					onlyPositive: false,
+					allowDecimals: 2,
+				},
+			),
 			vat_rate: this.validateNumber(
 				{
 					invalid: this.getMessage('invalid_vat_rate'),
@@ -193,7 +198,7 @@ function getFormValues(formData: FormData): CashFlowFormValuesType {
 		method:
 			getFormDataAsEnum(formData, 'method', CashFlowMethodEnum) ||
 			CashFlowMethodEnum.CASH,
-		amount: getFormDataAsNumber(formData, 'amount'),
+		gross_amount: getFormDataAsNumber(formData, 'gross_amount'),
 		vat_rate: getFormDataAsNumber(formData, 'vat_rate') || 0,
 		currency:
 			getFormDataAsEnum(formData, 'currency', CurrencyEnum) ||
@@ -233,7 +238,9 @@ function getFormState(
 		values: {
 			category: data?.category ?? CashFlowCategoryEnum.SALE,
 			method: data?.method ?? CashFlowMethodEnum.CASH,
-			amount: data?.amount ?? null,
+			// `amount` is the stored net integer (scaled by 10 ** AMOUNT_DECIMALS); the form edits
+			// the decimal gross, signed so a correction keeps its direction.
+			gross_amount: data?.gross_amount ?? null,
 			vat_rate: data?.vat_rate ?? Configuration.get('app.vatRate'),
 			currency: data?.currency ?? Configuration.currency(),
 			external_reference: data?.external_reference ?? null,
@@ -253,12 +260,19 @@ type CashFlowManageOutput = ValidatorOutput<CashFlowValidator, 'manage'>;
 
 function prepareParamsFromFormValues(data: CashFlowManageOutput) {
 	const category_type = getExpectedCategoryType(data.category);
-	const direction = getExpectedDirection(category_type, Number(data.amount));
+	const direction = getExpectedDirection(
+		category_type,
+		Number(data.gross_amount),
+	);
+
+	// The API takes and stores the net amount; the user enters gross, as on the receipt
+	const { gross_amount, ...rest } = data;
 
 	return {
-		...data,
+		...rest,
 		direction,
 		category_type,
+		amount: calcNetAmount(gross_amount, data.vat_rate),
 	};
 }
 
@@ -413,7 +427,7 @@ export default async function dataSourceConfig(): Promise<
 					body: (entry, column) =>
 						DataTableValue(entry, column, {
 							customValue: DisplayAmount({
-								amount: entry.net_amount,
+								amount: entry.gross_amount,
 								currencyCode: entry.currency,
 							}),
 						}),
@@ -464,7 +478,7 @@ export default async function dataSourceConfig(): Promise<
 				requestFind<CashFlowModel>('cash-flow', params),
 		},
 		displayEntryLabel: (entry: CashFlowModel) => {
-			const formatted = formatAmount(entry.net_amount, entry.currency);
+			const formatted = formatAmount(entry.gross_amount, entry.currency);
 
 			return `${translateEnumLabel(labels, 'enum.category', entry.category)} ${formatted.value} ${formatted.currency}`;
 		},
@@ -511,7 +525,8 @@ export default async function dataSourceConfig(): Promise<
 					return {
 						category: CashFlowCategoryEnum.REFUND,
 						method: entry.method,
-						amount: -Math.abs(entry.amount),
+						// `getFormState` reads the decimal `gross_amount`, not the stored `amount`
+						gross_amount: -Math.abs(entry.gross_amount),
 						vat_rate: entry.vat_rate,
 						currency: entry.currency,
 						external_reference: entry.external_reference

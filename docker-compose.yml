@@ -19,6 +19,10 @@ services:
         # room. It does overcommit the 8 GB VM against the API's own 4g, which is safe
         # only because that container idles near 500 MB.
         mem_limit: 6g
+        # PID 1 is otherwise a bare `node` that never reaps its children, so every dev
+        # server that exits lingers as a zombie - and a zombie still matches a process-list
+        # probe like the one `dev-stack.sh` runs. tini reaps them and forwards signals.
+        init: true
         tty: true
         networks:
             - development
