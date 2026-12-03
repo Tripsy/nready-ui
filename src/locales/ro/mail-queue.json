@@ -4,6 +4,7 @@
 	},
 	"status": {
 		"pending": "În așteptare",
+		"sending": "Se trimite",
 		"sent": "Trimis",
 		"error": "Eroare"
 	},
