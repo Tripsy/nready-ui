@@ -1,5 +1,8 @@
-import Routes from '@/config/routes.setup';
-import { ApiRequest, resolveRequestPath } from '@/helpers/api.helper';
+import {
+	ApiRequest,
+	getResponseData,
+	resolveRequestPath,
+} from '@/helpers/api.helper';
 import type {
 	ImageModel,
 	ImageSection,
@@ -7,6 +10,14 @@ import type {
 } from '@/models/image.model';
 import type { ApiResponseFetch } from '@/types/api.type';
 import type { EntityId } from '@/types/entity-id.type';
+import type { ImagePropertiesType } from '@/types/image.type';
+
+export type StoredImageFile = {
+	path: string;
+	storage: ImageStorage;
+	// Read by the backend from the stored bytes
+	properties: ImagePropertiesType;
+};
 
 export async function createImage<P>(
 	params: Partial<P>,
@@ -39,27 +50,49 @@ export async function orderUpdate(
 }
 
 /**
- * Remove an image's file from storage. Throws when the route refuses or fails.
+ * Store a file through the backend (`POST /images/upload`) under the entity it belongs to, and
+ * return where it landed - what `createImage` registers next.
  *
- * Call it only after the image row is deleted: the route cannot tell whether a row still
- * references the file. A failure here leaves an orphaned file rather than a broken image, so
- * callers that already deleted the row log it instead of reporting the whole delete as failed.
- *
- * `custom` mode keeps the origin-relative URL, which is what lets `ApiRequest` attach the CSRF
- * header and retry once on a stale token - a tab left open past the cookie's hour would
- * otherwise fail every delete.
+ * Throws an `ApiError` when the backend refuses the file (413 too large, 415 not an image).
  */
-export async function removeImageFile(
+export async function uploadImageFile(
+	file: File,
+	section: ImageSection,
+	entity_id: EntityId,
+): Promise<StoredImageFile> {
+	const formData = new FormData();
+	formData.append('file', file);
+	formData.append('section', section);
+	formData.append('entity_id', entity_id);
+
+	const response = await new ApiRequest().doFetch<StoredImageFile>(
+		`/${resolveRequestPath('image')}/upload`,
+		{
+			method: 'POST',
+			body: formData,
+		},
+	);
+
+	const stored = getResponseData(response);
+
+	if (!stored) {
+		throw new Error('Image upload returned no file');
+	}
+
+	return stored;
+}
+
+/**
+ * Take back an uploaded file that was never registered - the image row it was made for failed
+ * to save. A registered file is removed by the backend when its row is deleted, so this is
+ * never needed after a delete.
+ */
+export async function discardImageUpload(
 	path: string,
-	storage: ImageStorage,
+	section: ImageSection,
 ): Promise<void> {
-	await new ApiRequest()
-		.setRequestMode('custom')
-		.doFetch(Routes.get('api-image'), {
-			method: 'DELETE',
-			body: JSON.stringify({
-				path,
-				storage,
-			}),
-		});
+	await new ApiRequest().doFetch(`/${resolveRequestPath('image')}/upload`, {
+		method: 'DELETE',
+		body: JSON.stringify({ path, section }),
+	});
 }

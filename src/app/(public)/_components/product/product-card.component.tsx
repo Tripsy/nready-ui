@@ -122,7 +122,7 @@ export function ProductCard({
 function ProductCover({ image }: { image: ProductCoverImageType }) {
 	return (
 		<Image
-			src={showImage(image.path, image.storage)}
+			src={showImage(image)}
 			// The stored dimensions are the real ones; `next/image` needs them to reserve the
 			// space, and the CSS below is what actually sizes the box.
 			width={image.properties?.width ?? COVER_WIDTH}

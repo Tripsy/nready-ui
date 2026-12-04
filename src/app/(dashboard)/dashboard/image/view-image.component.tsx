@@ -79,7 +79,7 @@ export function ViewImage({ entry }: { entry: ImageModel }) {
 				<ViewField
 					label={translations['image.field.image']}
 					value={displayImage({
-						src: showImage(entry.path, entry.storage),
+						src: showImage(entry),
 						alt: entry.path,
 						width: 100,
 						height: 100,

@@ -374,7 +374,7 @@ function VariantImagesProduct({
 								className="h-16 w-16 overflow-hidden rounded-md border border-border bg-surface-secondary/30"
 							>
 								{displayImage({
-									src: showImage(image.path, image.storage),
+									src: showImage(image),
 									alt:
 										getImageContent(image, language)
 											?.title ?? variant.sku,

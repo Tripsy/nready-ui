@@ -68,8 +68,8 @@ export function ManagerImagesProduct({ entries }: { entries: ProductModel[] }) {
 	const model = entries[0];
 
 	const permissions = useMemo(
-		// A variant's images are the product's to edit - the same permission the backend and the
-		// upload route both gate them by. See `imagePermissionEntity`.
+		// A variant's images are the product's to edit - the same permission the backend's upload
+		// route gates them by (`sectionPermissionEntity` in its `image.entity.ts`).
 		() => ({
 			edit: !model.deleted_at && hasPermission(auth, 'product', 'update'),
 		}),

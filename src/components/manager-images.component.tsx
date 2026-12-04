@@ -14,12 +14,10 @@ import {
 } from '@/components/status.component';
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
-import Routes from '@/config/routes.setup';
 import { Configuration } from '@/config/settings.config';
 import { getLanguageClient } from '@/config/translate.setup';
 import { ApiError } from '@/exceptions/api.error';
 import ValueError from '@/exceptions/value.error';
-import { CSRF_HEADER, getCsrfToken } from '@/helpers/csrf.helper';
 import { cn } from '@/helpers/css.helper';
 import { displayImage } from '@/helpers/display.helper';
 import { getErrorMessage } from '@/helpers/error.helper';
@@ -47,8 +45,9 @@ import {
 import { useToast } from '@/providers/toast.provider';
 import {
 	createImage,
+	discardImageUpload,
 	orderUpdate,
-	removeImageFile,
+	uploadImageFile,
 } from '@/services/image.service';
 import type { Language } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
@@ -384,14 +383,9 @@ function ImageCard({
 
 	const configuredFields = getConfiguredFields(attributeFields);
 
-	/*
-	 * A staged entry's `path` is the object URL of the local file, which the browser renders
-	 * directly. `showImage` is only for stored images - it would hand the blob URL to the view
-	 * route, which resolves paths inside the storage backend and cannot see a browser blob.
-	 */
-	const previewSrc = entry.file
-		? entry.path
-		: showImage(entry.path, entry.storage);
+	// A staged entry's `path` is the object URL of the local file, which the browser renders
+	// directly; `showImage` returns such a path unchanged as well.
+	const previewSrc = entry.file ? entry.path : showImage(entry);
 
 	return (
 		<div className="group rounded-lg border border-border bg-surface overflow-hidden shadow-sm">
@@ -1175,10 +1169,11 @@ export function ManagerImages({
 		}
 
 		if (['existing', 'existing_dirty'].includes(entry.situation)) {
-			if (!entry.id || !entry.storage) {
+			if (!entry.id) {
 				throw new Error('Image removal failed');
 			}
 
+			// The backend removes the file together with the row
 			try {
 				await requestDelete('image', {
 					id: entry.id,
@@ -1186,15 +1181,6 @@ export function ManagerImages({
 			} catch {
 				throw new Error('Image removal failed');
 			}
-
-			// The row is gone, so the entry has to leave the list either way - a file left
-			// behind is an orphan, not a failed delete.
-			await removeImageFile(entry.path, entry.storage).catch(
-				logRejection('Image file removal failed', {
-					id: entry.id,
-					storage: entry.storage,
-				}),
-			);
 		}
 	}
 
@@ -1209,26 +1195,11 @@ export function ManagerImages({
 			throw new Error('ImageEntry `file` key value appears undefined');
 		}
 
-		const formData = new FormData();
-		formData.append('file', entry.file);
-		formData.append('section', section);
-		formData.append('entity_id', String(entity_id));
-
-		// Raw fetch rather than ApiRequest (multipart upload), so the CSRF header the
-		// middleware requires on mutating /api/* requests has to be set by hand.
-		const response = await fetch(Routes.get('api-image'), {
-			method: 'POST',
-			headers: { [CSRF_HEADER]: await getCsrfToken() },
-			body: formData,
-		});
-
-		if (!response.ok) {
-			const errorBody = await response.json().catch(() => null);
-
-			throw new Error(errorBody?.error ?? 'Image upload failed');
-		}
-
-		const { path, storage } = await response.json();
+		const { path, storage, properties } = await uploadImageFile(
+			entry.file,
+			section,
+			entity_id,
+		);
 
 		// 2. create BE record
 		try {
@@ -1237,7 +1208,7 @@ export function ManagerImages({
 					image_type: entry.image_type,
 					storage,
 					path,
-					properties: entry.properties,
+					properties,
 					sort_order: entry.sort_order,
 					contents: buildContentsPayload(entry, attributeFields),
 				},
@@ -1245,8 +1216,9 @@ export function ManagerImages({
 				entity_id,
 			);
 		} catch {
-			await removeImageFile(path, storage).catch(
-				logRejection('Image upload rollback failed', { storage }),
+			// Best effort: a file left behind costs space, the failure to report is the create
+			await discardImageUpload(path, section).catch(
+				logRejection('Image upload rollback failed', { path }),
 			);
 
 			throw new Error('Image creation failed');

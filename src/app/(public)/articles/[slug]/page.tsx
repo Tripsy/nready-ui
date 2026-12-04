@@ -316,10 +316,7 @@ export default async function Page(props: Props) {
 
 					{entry.cover_image && (
 						<Image
-							src={showImage(
-								entry.cover_image.path,
-								entry.cover_image.storage,
-							)}
+							src={showImage(entry.cover_image)}
 							width={entry.cover_image.properties?.width ?? 1200}
 							height={entry.cover_image.properties?.height ?? 675}
 							alt=""

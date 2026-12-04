@@ -27,9 +27,21 @@ const FORWARDED_RESPONSE_HEADERS = [
 	'retry-after',
 	'x-request-id',
 	'x-app-version',
+	// An image file answers with its own caching and a sandboxing CSP
+	'cache-control',
+	'content-security-policy',
+	'x-content-type-options',
 ];
 
 const FORWARDED_REQUEST_HEADERS = ['if-none-match'];
+
+/**
+ * A request body the proxy passes through as a stream rather than reading it first: a file
+ * upload is up to the backend's size limit, and the backend parses the multipart itself.
+ */
+function isStreamedBody(contentType: string): boolean {
+	return contentType.startsWith('multipart/form-data');
+}
 
 function isCartResponse(path: string[]): boolean {
 	return path[0] === 'public' && path[1] === 'cart';
@@ -49,8 +61,12 @@ async function handler(request: NextRequest, path: string[]) {
 	const baseUrl = getRemoteApiUrl(path.join('/'));
 	const url = `${baseUrl}${request.nextUrl.search || ''}`;
 
+	// Kept as sent: a multipart body is unreadable without its boundary parameter
+	const requestContentType =
+		request.headers.get('content-type') || 'application/json';
+
 	const headers = {
-		'Content-Type': 'application/json',
+		'Content-Type': requestContentType,
 		...(token && { Authorization: `Bearer ${token}` }),
 		...(cartToken && { 'X-Cart-Token': cartToken }),
 		...(await apiHeaders(request.headers)),
@@ -74,20 +90,34 @@ async function handler(request: NextRequest, path: string[]) {
 		}),
 	};
 
-	const body = ['GET', 'HEAD'].includes(request.method)
-		? undefined
-		: await request.text();
+	const hasBody = !['GET', 'HEAD'].includes(request.method);
+	const streamBody = hasBody && isStreamedBody(requestContentType);
+
+	let body: BodyInit | undefined;
+
+	if (streamBody) {
+		body = request.body ?? undefined;
+	} else if (hasBody) {
+		body = await request.text();
+	}
+
+	// `duplex` is missing from the DOM `RequestInit` type, though Node's fetch requires it
+	const init: RequestInit & { duplex?: 'half' } = {
+		method: request.method,
+		headers,
+		body,
+		...(streamBody && { duplex: 'half' as const }),
+		// A redirect is the browser's to follow: an image file on S3 answers with a presigned
+		// URL, and following it here would pull the object through this server
+		redirect: 'manual',
+		next: { revalidate: 0 }, // Do not cache
+		signal: AbortSignal.timeout(UPSTREAM_TIMEOUT),
+	};
 
 	let backendRes: Response;
 
 	try {
-		backendRes = await fetch(url, {
-			method: request.method,
-			headers,
-			body,
-			next: { revalidate: 0 }, // Do not cache
-			signal: AbortSignal.timeout(UPSTREAM_TIMEOUT),
-		});
+		backendRes = await fetch(url, init);
 	} catch (error) {
 		if (error instanceof DOMException && error.name === 'TimeoutError') {
 			return NextResponse.json(
@@ -103,6 +133,7 @@ async function handler(request: NextRequest, path: string[]) {
 	}
 
 	const contentType = backendRes.headers.get('content-type') || '';
+	const location = backendRes.headers.get('location');
 
 	const responseHeaders = new Headers({
 		/*
@@ -122,6 +153,15 @@ async function handler(request: NextRequest, path: string[]) {
 		if (value) {
 			responseHeaders.set(name, value);
 		}
+	}
+
+	if (backendRes.status >= 300 && backendRes.status < 400 && location) {
+		responseHeaders.set('Location', location);
+
+		return new NextResponse(null, {
+			status: backendRes.status,
+			headers: responseHeaders,
+		});
 	}
 
 	/*

@@ -1,8 +1,5 @@
+import Routes from '@/config/routes.setup';
 import { Configuration } from '@/config/settings.config';
-import {
-	PermissionEntitiesSuggestions,
-	type PermissionEntityType,
-} from '@/models/permission.model';
 import type { Language } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
 import type { ImagePropertiesType } from '@/types/image.type';
@@ -23,8 +20,9 @@ export type ImageSection =
 
 /**
  * Sections whose images anyone may see - what the storefront shows a visitor. On S3 they are
- * served through CloudFront (`showImage`), and the signed route hands them out without a
- * permission check; every other section stays behind its entity's `read` permission.
+ * served through CloudFront (`showImage`), and the backend's file route hands them out without
+ * a permission check; every other section stays behind its entity's `read` permission. Mirrors
+ * `PUBLIC_IMAGE_SECTIONS` in the backend's `image.entity.ts`.
  *
  * The production bucket policy grants CloudFront read access to these prefixes and no other
  * (README, "Deployment"), so a section added here also needs its prefix added there, or its
@@ -50,41 +48,6 @@ export function s3KeyFromPath(path: string): string | null {
 	} catch {
 		return null;
 	}
-}
-
-/**
- * The permission an image's section is gated by.
- *
- * Both image routes decide what to check from the section alone - the upload route reads it off
- * the form data, and the S3 view route recovers it from the object key, which is built as
- * `<section>/<entity_id>/<uuid>`. Most sections are named after a permission entity and answer
- * for themselves.
- *
- * A variant is the exception: it is written under its *product's* permission, matching the
- * backend, where `ProductVariantPolicy` passes `ProductEntity.NAME` to its parent rather than
- * claiming an entity of its own - "a separate entry would be a second switch nobody remembers to
- * grant". Adding `product-variant` to `PermissionEntitiesSuggestions` instead would also mean
- * keeping a kebab-case permission and a snake_case section aligned by hand forever.
- *
- * `null` for anything that names no entity at all, which is what makes this a validity check as
- * well as a lookup: an unrecognized section must not reach a permission call.
- */
-export function imagePermissionEntity(
-	section: unknown,
-): PermissionEntityType | null {
-	if (typeof section !== 'string') {
-		return null;
-	}
-
-	if (section === ImageSectionEnum.PRODUCT_VARIANT) {
-		return ImageSectionEnum.PRODUCT;
-	}
-
-	return PermissionEntitiesSuggestions.includes(
-		section as PermissionEntityType,
-	)
-		? (section as PermissionEntityType)
-		: null;
 }
 
 export const ImageTypeEnum = {
@@ -180,43 +143,52 @@ export const displayImageLabel = (m: ImageModel) => {
 };
 
 /**
- * The route that signs a private-bucket object and redirects to it.
- *
- * Exported so a renderer can recognize a `src` pointing here: such a `src` cannot go through
- * next/image's optimizer (see `isOptimizableImageSrc`).
+ * Where the backend's file route (`GET /images/:id/file`) is reached through the proxy.
+ * Exported so a renderer can recognize a `src` pointing here (see `isOptimizableImageSrc`).
  */
-export const IMAGE_VIEW_ROUTE = '/api/image/view';
+export const IMAGE_FILE_ROUTE_PREFIX = Routes.get('proxy', {
+	path: ['images'],
+});
+
+/** What `showImage` needs of a stored image - an image row, or a target's cover image. */
+export type ShowImageSource = {
+	id?: EntityId | null;
+	path: string;
+	storage?: ImageStorage | null;
+};
 
 /**
- * The `src` to render a stored image from.
+ * The `src` to render an image from.
  *
- * Local files are served statically by Next straight off `/public`. S3 objects live in a
- * private bucket:
- *
- * - **Public sections** render from the CloudFront distribution in front of it - a stable,
- *   cacheable URL that `next/image` can optimize (`images.remotePatterns` in `next.config.ts`).
- * - **Everything else**, and every S3 image while no distribution is configured, points at
- *   `IMAGE_VIEW_ROUTE`, which authorizes the request and redirects to a presigned URL. Minting
- *   one cannot happen here - this function is synchronous and runs inside client components.
+ * - A `blob:`/`data:` path is a staged file still in the browser, rendered as it is.
+ * - An S3 image in a public section renders from the CloudFront distribution when one is
+ *   configured - a stable, cacheable URL that `next/image` can optimize
+ *   (`images.remotePatterns` in `next.config.ts`).
+ * - Everything else goes through the backend's file route, which authorizes the read (public
+ *   sections need none) and streams a local file or redirects to a presigned S3 URL.
  */
-export function showImage(path: string, storage?: ImageStorage) {
-	if (storage === ImageStorageEnum.LOCAL) {
-		return `${Configuration.get('images.local.view')}/${path}`;
+export function showImage(image: ShowImageSource): string {
+	if (image.path.startsWith('blob:') || image.path.startsWith('data:')) {
+		return image.path;
 	}
 
-	const cdnUrl = Configuration.get('images.s3.cdnUrl');
-	const key = cdnUrl ? s3KeyFromPath(path) : null;
+	const cdnUrl = Configuration.get('images.cdnUrl');
 
-	if (key && isPublicImageSection(key.split('/')[0])) {
-		return `${cdnUrl}/${key}`;
+	if (cdnUrl && image.storage === ImageStorageEnum.S3) {
+		const key = s3KeyFromPath(image.path);
+
+		if (key && isPublicImageSection(key.split('/')[0])) {
+			return `${cdnUrl}/${key}`;
+		}
 	}
 
-	const params = new URLSearchParams({
-		path,
-		storage: storage ?? ImageStorageEnum.S3,
+	if (!image.id) {
+		return '';
+	}
+
+	return Routes.get('proxy', {
+		path: ['images', String(image.id), 'file'],
 	});
-
-	return `${IMAGE_VIEW_ROUTE}?${params.toString()}`;
 }
 
 /**
@@ -225,22 +197,22 @@ export function showImage(path: string, storage?: ImageStorage) {
  * Four shapes cannot:
  * - `blob:`/`data:` carry their bytes in the browser, and the optimizer refetches `src`
  *   server-side, so it has nothing to resolve.
- * - `IMAGE_VIEW_ROUTE` is fetched by the optimizer through an internal mocked request that
- *   carries no cookies, so the route's permission gate sees an anonymous caller and answers
- *   403; and even authorized it answers a 307 to S3, whose empty body the optimizer rejects
- *   as `"url" parameter is valid but internal response is invalid`. Either way the optimizer
- *   returns 400 and the image is broken - verified against the running server.
+ * - The backend file route (`IMAGE_FILE_ROUTE_PREFIX`) is fetched by the optimizer through an
+ *   internal request that carries no cookies, so a non-public image answers 401; and an S3
+ *   image answers a redirect, whose empty body the optimizer rejects as `"url" parameter is
+ *   valid but internal response is invalid`. Either way the image would be broken.
  *
  * - SVG, which the optimizer refuses - see the check below.
  *
  * Serving these raw costs nothing: a staged preview is a local file that never leaves the
- * tab, and an S3 object is already delivered by the bucket rather than by this app.
+ * tab, a public S3 image in production comes from CloudFront, and the rest are dashboard
+ * thumbnails.
  */
 export function isOptimizableImageSrc(src: string) {
 	return !(
 		src.startsWith('blob:') ||
 		src.startsWith('data:') ||
-		src.startsWith(IMAGE_VIEW_ROUTE) ||
+		src.startsWith(IMAGE_FILE_ROUTE_PREFIX) ||
 		/*
 		 * The optimizer refuses SVG unless `dangerouslyAllowSVG` is on, which would let an
 		 * uploaded SVG run script on this origin. Uploads name the file after the MIME
