@@ -157,8 +157,11 @@ export default async function dataSourceConfig(): Promise<
 								alt:
 									getImageContent(entry, getLanguageClient())
 										?.title || '',
-								width: 48,
-								height: 48,
+								width: 40,
+								height: 40,
+								// `ImagePreview` fills its cell by default, which sizes the row by
+								// the image's width - pinned here so the list stays compact
+								className: 'h-10 w-10',
 							}),
 						}),
 				},
