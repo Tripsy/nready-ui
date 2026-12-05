@@ -1,19 +1,18 @@
 'use client';
 
-import { type JSX, useMemo } from 'react';
+import type { JSX } from 'react';
 import { useStore } from 'zustand/react';
 import {
+	FormFiltersDateRange,
 	FormFiltersReset,
-	FormFiltersSearch,
 } from '@/app/(dashboard)/_components/form-filters.component';
 import { useDataTable } from '@/app/(dashboard)/_providers/data-table.provider';
 import type { CartDataTableFiltersType } from '@/app/(dashboard)/dashboard/cart/cart.definition';
 import { useDataTableFilterReset } from '@/hooks/use-data-table-filter-reset.hook';
-import { useSearchFilter } from '@/hooks/use-search-filter.hook';
 import { useSetFilterValues } from '@/hooks/use-set-filter-values.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 
-const TRANSLATION_KEYS = ['cart.field.currency', 'cart.field.user_id'] as const;
+const TRANSLATION_KEYS = ['cart.field.created'] as const;
 
 /**
  * The filter bar.
@@ -41,52 +40,33 @@ export const DataTableFiltersCart = (): JSX.Element => {
 		(state) => state.updateTableState,
 	);
 
-	const { setFilterValue } = useSetFilterValues<CartDataTableFiltersType>(
+	const { setFilterValues } = useSetFilterValues<CartDataTableFiltersType>(
 		dataTableStore,
 		updateTableState,
-	);
-
-	// A single digit is a valid id, so the debounce is the only thing keeping this from firing
-	// per keystroke - there is no length to wait for.
-	const searchUserId = useSearchFilter({
-		initialValue: filters.user_id.value ?? '',
-		debounceDelay: 1000,
-		minLength: 1,
-		onSearch: (value) => setFilterValue('user_id', value),
-	});
-
-	const searchCurrency = useSearchFilter({
-		initialValue: filters.currency.value ?? '',
-		debounceDelay: 1000,
-		minLength: 3,
-		onSearch: (value) => setFilterValue('currency', value.toUpperCase()),
-	});
-
-	const resetCallbacks = useMemo(
-		() => [searchUserId.onReset, searchCurrency.onReset],
-		[searchUserId.onReset, searchCurrency.onReset],
 	);
 
 	useDataTableFilterReset({
 		dataSource,
 		defaultFilters: dataTableStateDefault.filters,
 		updateTableState,
-		onReset: resetCallbacks,
 	});
 
 	return (
 		<div className="form-section flex-row flex-wrap gap-4 border-b border-line pb-4">
-			{/* Guest carts name no user, so filtering by one returns members' carts only. */}
-			<FormFiltersSearch<CartDataTableFiltersType>
-				labelText={translations['cart.field.user_id']}
-				fieldName="user_id"
-				search={searchUserId}
-			/>
-
-			<FormFiltersSearch<CartDataTableFiltersType>
-				labelText={translations['cart.field.currency']}
-				fieldName="currency"
-				search={searchCurrency}
+			<FormFiltersDateRange<CartDataTableFiltersType>
+				labelText={translations['cart.field.created']}
+				start={{
+					fieldName: 'create_at_start',
+					fieldValue: filters.create_at_start.value,
+					onSelect: (value) =>
+						setFilterValues({ create_at_start: value }),
+				}}
+				end={{
+					fieldName: 'create_at_end',
+					fieldValue: filters.create_at_end.value,
+					onSelect: (value) =>
+						setFilterValues({ create_at_end: value }),
+				}}
 			/>
 
 			<FormFiltersReset dataSource="cart" />
