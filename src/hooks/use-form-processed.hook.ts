@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect } from 'react';
-import { dispatchFilterReset } from '@/app/(dashboard)/_events/data-table-filter-reset.event';
 import { logRejection } from '@/helpers/logger.helper';
 import { invalidateWindowEntries } from '@/helpers/window.helper';
+import { useRefreshDataTable } from '@/hooks/use-refresh-data-table.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 import { useToast } from '@/providers/toast.provider';
 import { useModalStore } from '@/stores/window.store';
@@ -32,6 +32,7 @@ export function useWindowFormProcessed<
 	const { close } = useModalStore();
 	const { showToast } = useToast();
 	const queryClient = useQueryClient();
+	const refreshDataTable = useRefreshDataTable();
 
 	const actionLabelKey = `${windowConfig.dataSource}.action.${windowConfig.action}.label`;
 	const successMessageKey = `${windowConfig.dataSource}.action.${windowConfig.action}.success`;
@@ -53,8 +54,10 @@ export function useWindowFormProcessed<
 					detail: translations[successMessageKey],
 				});
 
+				// Reloaded rather than reset: the editor keeps the filters, search and page they were
+				// working in. Only the filters' own Reset button clears them
 				if (windowConfig.section === DataSourceSectionEnum.DASHBOARD) {
-					dispatchFilterReset(
+					void refreshDataTable(
 						windowConfig.dataSource as DataSourceKey,
 					);
 				}
@@ -82,6 +85,7 @@ export function useWindowFormProcessed<
 			windowConfig,
 			entryId,
 			queryClient,
+			refreshDataTable,
 			close,
 		],
 	);

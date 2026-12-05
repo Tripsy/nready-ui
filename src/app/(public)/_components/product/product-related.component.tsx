@@ -179,7 +179,7 @@ function RelatedRow({
 			<div className="size-16 shrink-0 overflow-hidden rounded-xl bg-muted-background">
 				{cover && (
 					<Image
-						src={showImage(cover.path, cover.storage)}
+						src={showImage(cover)}
 						// The stored dimensions are the real ones; `next/image` needs them to
 						// reserve the space, and the CSS above is what actually sizes the box.
 						width={cover.properties?.width ?? THUMBNAIL_SIZE}

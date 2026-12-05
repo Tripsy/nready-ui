@@ -4,6 +4,7 @@ import type { EntityId } from '@/types/entity-id.type';
 
 export const MailQueueStatusEnum = {
 	PENDING: 'pending',
+	SENDING: 'sending',
 	SENT: 'sent',
 	ERROR: 'error',
 } as const;

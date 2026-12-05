@@ -134,7 +134,7 @@ function ArticleCover({
 
 	const image = (
 		<Image
-			src={showImage(entry.cover_image.path, entry.cover_image.storage)}
+			src={showImage(entry.cover_image)}
 			// The stored dimensions are the real ones; `next/image` needs them to reserve
 			// the space, and the CSS below is what actually sizes the box.
 			width={entry.cover_image.properties?.width ?? COVER_WIDTH}

@@ -42,6 +42,7 @@ type StatusFilter = MailQueueStatus | typeof FILTER_ALL;
 const STATUS_VARIANT: Record<MailQueueStatus, BadgeVariant> = {
 	[MailQueueStatusEnum.ERROR]: 'error',
 	[MailQueueStatusEnum.PENDING]: 'warning',
+	[MailQueueStatusEnum.SENDING]: 'info',
 	[MailQueueStatusEnum.SENT]: 'success',
 };
 

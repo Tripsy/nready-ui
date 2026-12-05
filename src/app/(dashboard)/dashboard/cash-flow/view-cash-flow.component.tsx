@@ -80,7 +80,7 @@ function ViewCashFlowRefunds({
 							{translations['cash-flow.field.refund_id']}
 						</th>
 						<th className="text-left py-2 px-2 font-medium">
-							{translations['cash-flow.field.net_amount']}
+							{translations['cash-flow.field.gross_amount']}
 						</th>
 						<th className="text-left py-2 px-2 font-medium">
 							{translations['cash-flow.field.reference']}
@@ -99,7 +99,7 @@ function ViewCashFlowRefunds({
 							<td className="py-2 px-3">#{r.id}</td>
 							<td className="py-2 px-3">
 								<DisplayAmount
-									amount={r.net_amount}
+									amount={r.gross_amount}
 									currencyCode={r.currency}
 								/>
 							</td>
