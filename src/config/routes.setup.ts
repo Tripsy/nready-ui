@@ -203,10 +203,7 @@ Routes.group('api')
 	// The OAuth equivalent: verifies `state`, redeems the code, writes the session.
 	.add('auth-oauth-session', '/api/auth/oauth/:provider')
 	.add('oauth-start', '/api/oauth/:provider')
-	.add('language', '/api/language')
-	.add('api-image', '/api/image', {
-		auth: RouteAuthEnum.PUBLIC,
-	});
+	.add('language', '/api/language');
 
 // Account
 Routes.group('account')

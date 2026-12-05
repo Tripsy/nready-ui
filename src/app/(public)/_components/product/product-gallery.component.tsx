@@ -74,7 +74,7 @@ export function ProductGallery({
 					className="block min-w-0 flex-1 cursor-zoom-in overflow-hidden rounded-2xl"
 				>
 					<Image
-						src={showImage(active.path, active.storage)}
+						src={showImage(active)}
 						// The stored dimensions are the real ones; `next/image` needs them to
 						// reserve the space, and the CSS below is what actually sizes the box.
 						width={active.properties?.width ?? MAIN_WIDTH}
@@ -117,10 +117,7 @@ export function ProductGallery({
 											)}
 										>
 											<Image
-												src={showImage(
-													image.path,
-													image.storage,
-												)}
+												src={showImage(image)}
 												width={
 													image.properties?.width ??
 													THUMBNAIL_SIZE
@@ -162,7 +159,7 @@ export function ProductGallery({
 					index={activeIndex}
 					on={{ view: ({ index }) => setActiveIndex(index) }}
 					slides={images.map((image) => ({
-						src: showImage(image.path, image.storage),
+						src: showImage(image),
 						width: image.properties?.width,
 						height: image.properties?.height,
 						alt: label,

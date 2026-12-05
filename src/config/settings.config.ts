@@ -175,25 +175,19 @@ function loadSettings() {
 			secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
 		},
 		images: {
-			storage: process.env.IMAGE_STORAGE || 'local',
-			local: {
-				save: process.env.IMAGE_SAVE_PATH ?? 'public/uploads',
-				view: process.env.IMAGE_VIEW_PATH ?? '/uploads',
-			},
-			s3: {
-				bucket: process.env.AWS_S3_BUCKET ?? '',
-				/*
-				 * The CloudFront distribution in front of the private bucket, e.g.
-				 * `https://dxxxxxxxx.cloudfront.net` - no trailing slash. Public sections
-				 * (`PUBLIC_IMAGE_SECTIONS`) render straight from it. `NEXT_PUBLIC_` because
-				 * `showImage()` runs in client components, so it is fixed at build time; empty
-				 * keeps every S3 image on the signed route.
-				 */
-				cdnUrl: (process.env.NEXT_PUBLIC_IMAGES_CDN_URL ?? '').replace(
-					/\/+$/,
-					'',
-				),
-			},
+			/*
+			 * The CloudFront distribution in front of the private uploads bucket, e.g.
+			 * `https://dxxxxxxxx.cloudfront.net` - no trailing slash. Public sections
+			 * (`PUBLIC_IMAGE_SECTIONS`) stored on S3 render straight from it. `NEXT_PUBLIC_`
+			 * because `showImage()` runs in client components, so it is fixed at build time;
+			 * empty keeps every image on the backend's file route.
+			 */
+			cdnUrl: (process.env.NEXT_PUBLIC_IMAGES_CDN_URL ?? '').replace(
+				/\/+$/,
+				'',
+			),
+			// What the dashboard accepts before uploading; the backend enforces its own
+			// limit (`IMAGE_MAX_SIZE_BYTES`), so keep the two equal.
 			maxSizeBytes: 10 * 1024 * 1024,
 		},
 	};

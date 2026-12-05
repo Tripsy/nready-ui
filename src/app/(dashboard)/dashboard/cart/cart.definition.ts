@@ -33,8 +33,8 @@ import type { EntityId } from '@/types/entity-id.type';
  * this screen can show is one somebody is carrying right now.
  */
 export type CartDataTableFiltersType = {
-	user_id: { value: string | null; matchMode: 'equals' };
-	currency: { value: string | null; matchMode: 'equals' };
+	create_at_start: { value: string | null; matchMode: 'equals' };
+	create_at_end: { value: string | null; matchMode: 'equals' };
 };
 
 export default async function dataSourceConfig(): Promise<
@@ -101,8 +101,8 @@ export default async function dataSourceConfig(): Promise<
 				sortOrder: -1 as const,
 				rows: 10,
 				filters: {
-					user_id: { value: null, matchMode: 'equals' },
-					currency: { value: null, matchMode: 'equals' },
+					create_at_start: { value: null, matchMode: 'equals' },
+					create_at_end: { value: null, matchMode: 'equals' },
 				} satisfies CartDataTableFiltersType,
 			},
 			/*

@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import { dispatchFilterReset } from '@/app/(dashboard)/_events/data-table-filter-reset.event';
 import {
 	ErrorComponent,
 	LoadingComponent,
@@ -14,6 +13,7 @@ import {
 	replaceVars,
 	translateEnumLabel,
 } from '@/helpers/string.helper';
+import { useRefreshDataTable } from '@/hooks/use-refresh-data-table.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 import {
 	GRN_STATUS_TRANSITIONS,
@@ -49,6 +49,7 @@ export function StatusTransitionGrn({ entries }: { entries: GrnModel[] }) {
 	const { close } = useModalStore();
 
 	const { showToast } = useToast();
+	const refreshDataTable = useRefreshDataTable();
 
 	const { isTranslationLoading, translations } =
 		useTranslation(TRANSLATION_KEYS);
@@ -74,7 +75,7 @@ export function StatusTransitionGrn({ entries }: { entries: GrnModel[] }) {
 					detail: translations['grn.action.statusTransition.success'],
 				});
 
-				dispatchFilterReset('grn');
+				void refreshDataTable('grn');
 			} catch (error) {
 				showToast({
 					severity: 'error',
@@ -85,7 +86,7 @@ export function StatusTransitionGrn({ entries }: { entries: GrnModel[] }) {
 				close();
 			}
 		},
-		[showToast, translations, close],
+		[showToast, translations, close, refreshDataTable],
 	);
 
 	if (!entry) {

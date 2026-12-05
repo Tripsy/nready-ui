@@ -453,7 +453,7 @@ export async function proxy(req: NextRequest) {
 	 * CSRF is enforced here, in front of every mutating API request, rather than inside the
 	 * form pipeline: `processForm` runs in the browser, so a check there was only ever a
 	 * suggestion the client could skip. This single gate covers `/api/proxy/*` - every
-	 * backend mutation - plus `/api/image` and `/api/language`, which bypass the proxy.
+	 * backend mutation - plus `/api/language`, which bypasses the proxy.
 	 *
 	 * Scoped to `/api/`: page routes are navigations, and server actions returned above
 	 * carry their own origin verification from Next.

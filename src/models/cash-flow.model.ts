@@ -301,7 +301,7 @@ export type CashFlowModel<D = Date | string> = {
 	status: CashFlowStatus;
 
 	// Amount data
-	amount: number; // stored in cents
+	amount: number; // net, stored as an integer scaled by 10 ** 4 (see `AMOUNT_DECIMALS`)
 	/*
 	 * Both are virtual columns computed by the API from `amount` and `vat_rate`, and both are
 	 * snake_case on the wire like every other column - a camelCase name here reads as

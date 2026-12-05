@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import { dispatchFilterReset } from '@/app/(dashboard)/_events/data-table-filter-reset.event';
 import {
 	ErrorComponent,
 	LoadingComponent,
@@ -14,6 +13,7 @@ import {
 	replaceVars,
 	translateEnumLabel,
 } from '@/helpers/string.helper';
+import { useRefreshDataTable } from '@/hooks/use-refresh-data-table.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 import {
 	REVIEW_STATUS_TRANSITIONS,
@@ -53,6 +53,7 @@ export function StatusTransitionReview({
 	const { close } = useModalStore();
 
 	const { showToast } = useToast();
+	const refreshDataTable = useRefreshDataTable();
 
 	const { isTranslationLoading, translations } =
 		useTranslation(TRANSLATION_KEYS);
@@ -80,7 +81,7 @@ export function StatusTransitionReview({
 					],
 				});
 
-				dispatchFilterReset('review');
+				void refreshDataTable('review');
 			} catch (error) {
 				showToast({
 					severity: 'error',
@@ -91,7 +92,7 @@ export function StatusTransitionReview({
 				close();
 			}
 		},
-		[showToast, translations, close],
+		[showToast, translations, close, refreshDataTable],
 	);
 
 	if (!entry) {

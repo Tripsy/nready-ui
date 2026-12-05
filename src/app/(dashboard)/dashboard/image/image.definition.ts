@@ -4,7 +4,6 @@ import { ViewImage } from '@/app/(dashboard)/dashboard/image/view-image.componen
 import { Icons } from '@/components/icon.component';
 import { getLanguageClient, translateBatch } from '@/config/translate.setup';
 import { displayImage } from '@/helpers/display.helper';
-import { logRejection } from '@/helpers/logger.helper';
 import {
 	requestDelete,
 	requestFind,
@@ -29,7 +28,6 @@ import {
 	showImage,
 } from '@/models/image.model';
 import type { PermissionEntityType } from '@/models/permission.model';
-import { removeImageFile } from '@/services/image.service';
 import type { FindFunctionParamsType } from '@/types/action.type';
 import type { DatasourceModels } from '@/types/data-source.key';
 import type {
@@ -155,12 +153,15 @@ export default async function dataSourceConfig(): Promise<
 					body: (entry, column) =>
 						DataTableValue(entry, column, {
 							customValue: displayImage({
-								src: showImage(entry.path, entry.storage),
+								src: showImage(entry),
 								alt:
 									getImageContent(entry, getLanguageClient())
 										?.title || '',
-								width: 48,
-								height: 48,
+								width: 40,
+								height: 40,
+								// `ImagePreview` fills its cell by default, which sizes the row by
+								// the image's width - pinned here so the list stays compact
+								className: 'h-10 w-10',
 							}),
 						}),
 				},
@@ -242,19 +243,9 @@ export default async function dataSourceConfig(): Promise<
 				windowTitle: translations['delete.title'],
 				permission: ['image', 'delete'],
 				entriesSelection: 'single',
-				operationFunction: async (entry: ImageModel) => {
-					const result = await requestDelete('image', entry);
-
-					// The row is gone; a file left behind is an orphan, not a failed delete.
-					await removeImageFile(entry.path, entry.storage).catch(
-						logRejection('Image file removal failed', {
-							id: entry.id,
-							storage: entry.storage,
-						}),
-					);
-
-					return result;
-				},
+				// The backend removes the file together with the row
+				operationFunction: (entry: ImageModel) =>
+					requestDelete('image', entry),
 				buttonPosition: 'left',
 				button: {
 					variant: 'outline',

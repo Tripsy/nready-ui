@@ -4,6 +4,7 @@
 	},
 	"status": {
 		"pending": "Pending",
+		"sending": "Sending",
 		"sent": "Sent",
 		"error": "Error"
 	},

@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useId, useMemo, useState } from 'react';
-import { dispatchFilterReset } from '@/app/(dashboard)/_events/data-table-filter-reset.event';
 import {
 	ErrorComponent,
 	LoadingComponent,
@@ -13,6 +12,7 @@ import {
 	replaceVars,
 	translateEnumLabel,
 } from '@/helpers/string.helper';
+import { useRefreshDataTable } from '@/hooks/use-refresh-data-table.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 import {
 	ORDER_RETURN_MANUAL_STATUSES,
@@ -57,6 +57,7 @@ export function StatusTransitionOrderReturn({
 	const { close } = useModalStore();
 
 	const { showToast } = useToast();
+	const refreshDataTable = useRefreshDataTable();
 
 	const { isTranslationLoading, translations } =
 		useTranslation(TRANSLATION_KEYS);
@@ -97,7 +98,7 @@ export function StatusTransitionOrderReturn({
 					],
 				});
 
-				dispatchFilterReset('order-return');
+				void refreshDataTable('order-return');
 			} catch (error) {
 				showToast({
 					severity: 'error',
@@ -108,7 +109,7 @@ export function StatusTransitionOrderReturn({
 				close();
 			}
 		},
-		[showToast, translations, close, response],
+		[showToast, translations, close, response, refreshDataTable],
 	);
 
 	if (!entry) {

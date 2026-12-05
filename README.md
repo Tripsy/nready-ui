@@ -251,18 +251,20 @@ Dev only:
 The production image is `docker/Dockerfile.prod` (Next's standalone output). Every
 `NEXT_PUBLIC_*` value is inlined into the client bundle by `next build`, so it goes in as a
 `--build-arg` and the image is tied to one environment. Everything the server reads per request -
-`REMOTE_API_URL`, `SESSION_TOKEN`, `REDIS_*`, `AWS_*` - is a runtime variable and must not be a
+`REMOTE_API_URL`, `SESSION_TOKEN`, `REDIS_*` - is a runtime variable and must not be a
 build arg: build args are recorded in the image history.
 
 ### Image storage - private S3 bucket behind CloudFront
 
-Development stores uploads on disk (`IMAGE_STORAGE=local`, served off `/public/uploads`).
-Production uses a **private** bucket, with two ways in:
+Files are stored, read and removed by **nready-api** (`POST /images/upload`,
+`GET /images/:id/file`); this app only talks to it through the proxy. Development keeps them on
+the API's disk (`IMAGE_STORAGE=local`, under its `storage/uploads`). Production uses a
+**private** bucket, with two ways in:
 
 | Images | Served by | Access |
 |---|---|---|
 | Public sections - `product`, `product_variant`, `article` (`PUBLIC_IMAGE_SECTIONS`) | CloudFront, stable URL, cached for a year | anyone |
-| Every other section (`brand`, `category`, ...) | `/api/image/view` -> presigned S3 URL, 5 minutes | `read` permission on the section |
+| Every other section (`brand`, `category`, ...) | `/api/proxy/images/:id/file` -> presigned S3 URL, 5 minutes | `read` permission on the section |
 
 Keys are `<section>/<entity_id>/<uuid>.<ext>`, so the section is the first path segment - which is
 what both the bucket policy below and `showImage()` key on.
@@ -270,9 +272,9 @@ what both the bucket policy below and `showImage()` key on.
 **1. Bucket.** Create it with *Block all public access* on, no static website hosting. Nothing
 reaches it anonymously.
 
-**2. App permissions.** The UI uploads, deletes and signs reads itself. Give its instance role (or
-the user behind `AWS_ACCESS_KEY_ID`) `s3:PutObject`, `s3:DeleteObject` and `s3:GetObject` on
-`arn:aws:s3:::<bucket>/*`. With an instance role, leave both `AWS_*_KEY` variables empty.
+**2. App permissions.** The API uploads, deletes and signs reads. Give its instance role (or the
+user behind its `AWS_ACCESS_KEY_ID`) `s3:PutObject`, `s3:DeleteObject` and `s3:GetObject` on
+`arn:aws:s3:::<bucket>/*`. The UI needs no AWS access at all.
 
 **3. CloudFront distribution.**
 - Origin: the bucket's REST endpoint (`<bucket>.s3.<region>.amazonaws.com`), not a website endpoint
@@ -308,21 +310,22 @@ CloudFront URL for a private section answers 403:
 ```
 
 **5. Configuration.**
-- Runtime: `IMAGE_STORAGE=s3`, `AWS_S3_BUCKET`, `AWS_REGION`
-- Build arg: `NEXT_PUBLIC_IMAGES_CDN_URL=https://<distribution>.cloudfront.net` (no trailing slash).
+- API runtime (nready-api `.env`): `IMAGE_STORAGE=s3`, `AWS_S3_BUCKET`, `AWS_REGION`
+- UI build arg: `NEXT_PUBLIC_IMAGES_CDN_URL=https://<distribution>.cloudfront.net` (no trailing slash).
   `next.config.ts` turns it into `images.remotePatterns`, so `next/image` resizes and converts
-  public images; left empty, every S3 image falls back to the signed route. In CI it comes from
+  public images; left empty, every image goes through the API's file route. In CI it comes from
   the repository variable `NEXT_PUBLIC_IMAGES_CDN_URL` (`.github/workflows/deploy.yml`), so set it
   there and redeploy - the image has to be rebuilt to pick it up
 
 **6. Verify** after the first deploy:
 - a product image URL on the storefront points at the distribution and answers `200` signed out
 - the same distribution answers `403` for a private section's key (`/brand/...`)
-- a brand or category image in the dashboard still loads through `/api/image/view`
+- a brand or category image in the dashboard still loads through `/api/proxy/images/:id/file`
 
 Notes:
 - Uploads carry `Cache-Control: public, max-age=31536000, immutable` - a key is never rewritten,
   a replaced image is a new key. A deleted image can stay in CloudFront's cache until it expires;
   invalidate `/<key>` if it must disappear at once
 - **Making another section public** means adding it to `PUBLIC_IMAGE_SECTIONS`
-  (`src/models/image.model.ts`) *and* its prefix to the bucket policy - either alone serves 403s
+  in both `src/models/image.model.ts` and nready-api's `image.entity.ts`, *and* its prefix to the
+  bucket policy - any one alone serves 403s

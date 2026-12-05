@@ -60,7 +60,7 @@ import type { EntityId } from '@/types/entity-id.type';
 import type { FormErrorsType } from '@/types/form.type';
 
 const TRANSLATION_KEYS = [
-	'cash-flow.field.net_amount',
+	'cash-flow.field.amount',
 	'cash-flow.field.category',
 	'cash-flow.field.client',
 	'cash-flow.field.currency',
@@ -84,7 +84,7 @@ export type CashFlowFormValuesType = {
 	category: CashFlowCategory;
 	method: CashFlowMethod;
 
-	amount: number | null;
+	gross_amount: number | null;
 	vat_rate: number | null;
 	currency: Currency;
 
@@ -192,7 +192,7 @@ export function FormManageCashFlow({ action }: { action: string }) {
 	const elementIds = useElementIds([
 		'category',
 		'method',
-		'amount',
+		'grossAmount',
 		'vatRate',
 		'currency',
 		'externalReference',
@@ -404,22 +404,22 @@ export function FormManageCashFlow({ action }: { action: string }) {
 
 			<div className="flex flex-wrap gap-2">
 				<FormComponentInput<CashFlowFormValuesType>
-					labelText={translations['cash-flow.field.net_amount']}
-					id={elementIds.amount}
-					fieldName="amount"
+					labelText={translations['cash-flow.field.amount']}
+					id={elementIds.grossAmount}
+					fieldName="gross_amount"
 					fieldType="number"
-					fieldValue={formValues.amount ?? null}
+					fieldValue={formValues.gross_amount ?? null}
 					disabled={pending}
 					isRequired={true}
 					onChange={(e) =>
 						handleChange(
-							'amount',
+							'gross_amount',
 							e.target.value === ''
 								? null
 								: Number(e.target.value),
 						)
 					}
-					error={errors.amount}
+					error={errors.gross_amount}
 				/>
 
 				<FormComponentInput<CashFlowFormValuesType>

@@ -135,11 +135,6 @@ COPY --from=build --chown=node:node /build/.next/standalone ./
 COPY --from=build --chown=node:node /build/.next/static ./.next/static
 COPY --from=build --chown=node:node /build/public ./public
 
-# IMAGE_STORAGE=local writes uploads under public/uploads, which is container-local and
-# therefore lost on every redeploy. Created here so a bind mount or named volume has
-# somewhere to land; switching IMAGE_STORAGE to s3 removes the need for one.
-RUN mkdir -p /app/public/uploads && chown node:node /app/public/uploads
-
 USER node
 
 EXPOSE 3000

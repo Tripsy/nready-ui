@@ -35,7 +35,7 @@ context yet. Read the relevant one *before* proposing an approach in that area, 
 | `oauth.md` | The two-leg social-login flow, the `state`/`oauth-state` CSRF contract, adding a provider | `src/app/api/oauth/**`, `src/app/(public)/account/oauth/**`, `oauth.type.ts` |
 | `observability.md` | `logger` internals, the Sentry init/mapping layer, the tunnel route | `sentry.setup.ts`, `sentry.*.config.ts`, `instrumentation*.ts`, `logger.helper.ts` |
 | `locales.md` | Translation files, the shared vs. entity-specific validation-message split | `src/locales/**`, `validator.helper.ts` |
-| `images.md` | The upload/list/delete services and the `local`/`s3` storage backends | `src/services/image*.ts`, `manager-images.component.tsx` |
+| `images.md` | Upload/discard through the API, `showImage` and public vs private sections | `src/services/image.service.ts`, `src/models/image.model.ts`, `manager-images.component.tsx` |
 | `money.md` | The scaled-integer amount format the backend stores, and `roundAmount()` | `cash-flow.service.ts`, `string.helper.ts` |
 | `dates.md` | The three timezone conventions (device clock, company time, display) | `date.helper.ts` |
 | `dependencies.md` | pnpm 11 settings location, `allowBuilds` for install scripts | `package.json`, `pnpm-workspace.yaml` |
