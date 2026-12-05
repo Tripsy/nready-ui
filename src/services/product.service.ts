@@ -6,7 +6,7 @@ import {
 } from '@/helpers/api.helper';
 import { requestFind } from '@/helpers/services.helper';
 import type {
-	ProductListEntryType,
+	ProductListPageType,
 	ProductPublicModel,
 	ProductVariantStockType,
 	ProductWorkflow,
@@ -14,7 +14,6 @@ import type {
 import { ProductCompositionEnum } from '@/models/product.model';
 import type { ResolvedAttributeFormType } from '@/models/product-category-attribute.model';
 import type { ProductVariantModel } from '@/models/product-variant.model';
-import type { FindFunctionResponseType } from '@/types/action.type';
 import type { ApiResponseFetch } from '@/types/api.type';
 import type { Language } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
@@ -75,7 +74,7 @@ function buildPublicProductsQuery(params: PublicProductsParams): string {
  */
 export async function requestPublicProducts(
 	params: PublicProductsParams & { revalidate?: number },
-): Promise<ApiResponseFetch<FindFunctionResponseType<ProductListEntryType>>> {
+): Promise<ApiResponseFetch<ProductListPageType>> {
 	const { revalidate, ...filters } = params;
 
 	const query = buildPublicProductsQuery(filters);
@@ -99,7 +98,7 @@ export async function requestPublicProducts(
  */
 export async function requestPublicProductsPage(
 	params: PublicProductsParams,
-): Promise<ApiResponseFetch<FindFunctionResponseType<ProductListEntryType>>> {
+): Promise<ApiResponseFetch<ProductListPageType>> {
 	const query = buildPublicProductsQuery(params);
 
 	return await new ApiRequest().doFetch(
