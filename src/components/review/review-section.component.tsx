@@ -132,8 +132,8 @@ export function ReviewSection({
 	});
 
 	const own: ReviewOwnModel | null = listQuery.data?.own ?? null;
-	const total = listQuery.data?.pagination.total ?? 0;
-	const hasMore = loaded.length < total;
+	// The backend reads one review past the page and answers `has_more` from it
+	const hasMore = listQuery.data?.pagination.has_more ?? false;
 
 	/**
 	 * Both reads, after a write. The summary because an approval may have changed the score, the

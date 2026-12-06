@@ -55,7 +55,7 @@ export default async function Page() {
 
 				<ArticleFeed
 					initialEntries={page?.entries ?? null}
-					initialTotal={page?.total ?? 0}
+					initialHasMore={page?.hasMore ?? false}
 					pageSize={ARTICLE_PAGE_SIZE}
 					language={language}
 					translations={translations}

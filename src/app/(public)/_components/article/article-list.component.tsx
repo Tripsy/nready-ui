@@ -42,7 +42,8 @@ export type ArticleListTranslations = Record<
 >;
 
 /**
- * The first page of the feed, plus the total the pager needs to know when to stop.
+ * The first page of the feed, plus whether another one follows - what the pager needs to know
+ * when to stop.
  *
  * `null` means the backend could not be reached - told apart from an empty feed, which is a
  * legitimate answer and reads very differently to a visitor.
@@ -56,7 +57,7 @@ export async function loadPublicArticles(params: {
 	exclude_id?: EntityId;
 	featured_status?: ArticleFeaturedStatus;
 	limit?: number;
-}): Promise<{ entries: ArticleModel[]; total: number } | null> {
+}): Promise<{ entries: ArticleModel[]; hasMore: boolean } | null> {
 	try {
 		const response = await requestPublicArticles({
 			...params,
@@ -72,7 +73,7 @@ export async function loadPublicArticles(params: {
 
 		return {
 			entries: data?.entries ?? [],
-			total: data?.pagination?.total ?? data?.entries.length ?? 0,
+			hasMore: data?.pagination.has_more ?? false,
 		};
 	} catch (error) {
 		logger.error('Failed to load the public article list', error, {

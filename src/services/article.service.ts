@@ -5,9 +5,9 @@ import {
 } from '@/helpers/api.helper';
 import type {
 	ArticleFeaturedStatus,
+	ArticleListPageType,
 	ArticleModel,
 } from '@/models/article.model';
-import type { FindFunctionResponseType } from '@/types/action.type';
 import type { ApiResponseFetch } from '@/types/api.type';
 import type { Language } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
@@ -70,7 +70,7 @@ function buildPublicArticlesQuery(params: PublicArticlesParams): string {
  */
 export async function requestPublicArticles(
 	params: PublicArticlesParams & { revalidate?: number },
-): Promise<ApiResponseFetch<FindFunctionResponseType<ArticleModel>>> {
+): Promise<ApiResponseFetch<ArticleListPageType>> {
 	const { revalidate, ...filters } = params;
 
 	const query = buildPublicArticlesQuery(filters);
@@ -94,7 +94,7 @@ export async function requestPublicArticles(
  */
 export async function requestPublicArticlesPage(
 	params: PublicArticlesParams,
-): Promise<ApiResponseFetch<FindFunctionResponseType<ArticleModel>>> {
+): Promise<ApiResponseFetch<ArticleListPageType>> {
 	const query = buildPublicArticlesQuery(params);
 
 	return await new ApiRequest().doFetch(
