@@ -6,6 +6,7 @@ import { Icons } from '@/components/icon.component';
 import { Button } from '@/components/ui/button';
 import Routes from '@/config/routes.setup';
 import { cn } from '@/helpers/css.helper';
+import { replaceVars } from '@/helpers/string.helper';
 import { useCart } from '@/hooks/use-cart.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 import { type CartLineModel, cartLineHref } from '@/models/cart.model';
@@ -23,6 +24,9 @@ const TRANSLATION_KEYS = [
 	'cart.storefront.delivery_at_checkout',
 	'cart.storefront.total',
 	'cart.storefront.go_to_cart',
+	'cart.storefront.go_to_checkout',
+	'cart.storefront.more_lines',
+	'cart.storefront.close',
 	'cart.storefront.has_issues',
 	'cart.storefront.loading',
 	'cart.storefront.unavailable',
@@ -44,9 +48,12 @@ function money(value: number, currency: string): string {
 	return `${value.toFixed(2)} ${currency}`;
 }
 
-/** The product's name, then its SKU - a line whose product lost its translation still says something. */
+/**
+ * The product's name, then its SKU - a line whose product lost its translation still says something.
+ * Never the variant id: a UUID tells a shopper nothing.
+ */
 function lineName(line: CartLineModel): string {
-	return line.label ?? line.sku ?? `#${line.variant_id}`;
+	return line.label ?? line.sku ?? '-';
 }
 
 function CartMenuLine({
@@ -129,7 +136,9 @@ function CartMenuLine({
  *
  * Opens on hover *and* on click, deliberately. Hover is what a pointer expects, but it does not
  * exist on a touch screen and is not reachable from a keyboard - so the trigger is a real button
- * that toggles the same panel, and the hover handlers only add a shortcut on top of it.
+ * that toggles the same panel, and the hover handlers only add a shortcut on top of it. A
+ * hover-opened panel closes when the pointer leaves; a click pins it open until a click outside,
+ * Escape or a second click on the trigger.
  *
  * It renders nothing at all until there is something to show. A cart is created by the first read,
  * so an empty icon would appear for every visitor who has never added anything - and the panel
@@ -142,6 +151,11 @@ export function CartMenu(): JSX.Element | null {
 	const [isOpen, setIsOpen] = useState(false);
 	const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const containerRef = useRef<HTMLDivElement | null>(null);
+	/**
+	 * Whether the open panel was asked for - by a click, a tap or the keyboard - rather than opened
+	 * by a passing pointer. Only an unpinned panel closes when the pointer leaves.
+	 */
+	const isPinned = useRef(false);
 
 	const cancelClose = () => {
 		if (closeTimer.current) {
@@ -226,26 +240,53 @@ export function CartMenu(): JSX.Element | null {
 
 	return (
 		/*
-		 * biome-ignore lint/a11y/noStaticElementInteractions: the wrapper is a hover *region*
-		 * around a real button and the panel it opens, not a control of its own - the button
-		 * below carries the semantics, the keyboard path and the aria state. Giving this div a
-		 * role would announce a grouping that does not exist, and the hover handlers are a
-		 * pointer-only shortcut on top of a click that already works without them.
+		 * The wrapper is a hover *region* around a real button and the panel it opens, not a
+		 * control of its own - the button below carries the semantics, the keyboard path and the
+		 * aria state. Giving this div a role would announce a grouping that does not exist, and
+		 * the pointer handlers are a mouse-only shortcut on top of a click that already works
+		 * without them.
 		 */
 		<div
 			ref={containerRef}
-			className="relative"
-			onMouseEnter={() => {
+			className="sm:relative"
+			// Mouse only: a touch screen fires these too, just before its click, and the tap
+			// would then land on a panel that had already opened under it and toggle it shut.
+			onPointerEnter={(event) => {
+				if (event.pointerType !== 'mouse') {
+					return;
+				}
+
 				cancelClose();
-				setIsOpen(true);
+
+				if (!isOpen) {
+					isPinned.current = false;
+					setIsOpen(true);
+				}
 			}}
-			onMouseLeave={scheduleClose}
+			onPointerLeave={(event) => {
+				if (event.pointerType === 'mouse' && !isPinned.current) {
+					scheduleClose();
+				}
+			}}
 		>
 			<Button
 				type="button"
 				variant="ghost"
 				className="relative h-10 w-10"
-				onClick={() => setIsOpen((open) => !open)}
+				// A click on a panel the hover already opened pins it rather than closing it - the
+				// pointer has to cross the trigger to click it, so hover always opens it first.
+				onClick={() => {
+					cancelClose();
+
+					if (isOpen && !isPinned.current) {
+						isPinned.current = true;
+
+						return;
+					}
+
+					isPinned.current = !isOpen;
+					setIsOpen(!isOpen);
+				}}
 				aria-label={translations['cart.storefront.open']}
 				aria-expanded={isOpen}
 				aria-haspopup="true"
@@ -258,10 +299,29 @@ export function CartMenu(): JSX.Element | null {
 			</Button>
 
 			{isOpen && (
-				<div className="absolute right-0 top-full z-50 mt-1 w-80 rounded-2xl border border-border bg-background p-4 shadow-lg animate-fade-in">
-					<p className="mb-2 text-sm font-semibold">
-						{translations['cart.storefront.heading']}
-					</p>
+				/*
+				 * Below `sm:` the panel hangs from the header itself (its `backdrop-filter` makes it
+				 * the containing block), running the page width less a gutter rather than off a
+				 * 40px icon, and capped to the viewport so a long cart scrolls inside it.
+				 */
+				<div className="absolute inset-x-4 top-full z-50 mt-1 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-border bg-background p-4 shadow-lg animate-fade-in sm:inset-x-auto sm:right-0 sm:w-80">
+					<div className="mb-2 flex items-center justify-between gap-2">
+						<p className="text-sm font-semibold">
+							{translations['cart.storefront.heading']}
+						</p>
+
+						{/* Phone only: the panel covers most of the screen there, leaving little
+						    outside it to tap. From `sm:` up a click outside or the pointer leaving
+						    closes it. */}
+						<button
+							type="button"
+							onClick={() => setIsOpen(false)}
+							aria-label={translations['cart.storefront.close']}
+							className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface-secondary text-foreground transition-colors hover:bg-default-hover sm:hidden"
+						>
+							<Icons.Close size={16} />
+						</button>
+					</div>
 
 					<ul className="divide-y divide-border">
 						{preview.map((line) => (
@@ -278,8 +338,20 @@ export function CartMenu(): JSX.Element | null {
 						))}
 					</ul>
 
+					{/* The lines past the preview live on the cart page, so the count leads there. */}
 					{hidden > 0 && (
-						<p className="pt-2 text-xs text-muted">+{hidden}</p>
+						<NextLink
+							href={Routes.get('cart-view')}
+							onClick={() => setIsOpen(false)}
+							className="block pt-2 text-xs text-muted hover:text-foreground hover:underline underline-offset-4"
+						>
+							{replaceVars(
+								translations['cart.storefront.more_lines'],
+								{
+									count: hidden,
+								},
+							)}
+						</NextLink>
 					)}
 
 					<dl className="mt-3 space-y-1 border-t border-border pt-3 text-sm">
@@ -328,15 +400,32 @@ export function CartMenu(): JSX.Element | null {
 						</p>
 					)}
 
-					<NextLink
-						href={Routes.get('cart-view')}
-						onClick={() => setIsOpen(false)}
-						className={cn(
-							'mt-4 flex w-full items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover',
+					{/* A cart with lines that cannot be bought has to be fixed on the cart page, so
+					    the checkout shortcut is withheld and the cart link takes the primary place. */}
+					<div className="mt-4 flex gap-2">
+						<NextLink
+							href={Routes.get('cart-view')}
+							onClick={() => setIsOpen(false)}
+							className={cn(
+								'flex flex-1 items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors',
+								pricing.has_issues
+									? 'bg-accent text-accent-foreground hover:bg-accent-hover'
+									: 'border border-border hover:bg-surface-secondary',
+							)}
+						>
+							{translations['cart.storefront.go_to_cart']}
+						</NextLink>
+
+						{!pricing.has_issues && (
+							<NextLink
+								href={Routes.get('checkout')}
+								onClick={() => setIsOpen(false)}
+								className="flex flex-1 items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+							>
+								{translations['cart.storefront.go_to_checkout']}
+							</NextLink>
 						)}
-					>
-						{translations['cart.storefront.go_to_cart']}
-					</NextLink>
+					</div>
 				</div>
 			)}
 		</div>

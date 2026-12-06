@@ -61,6 +61,8 @@
 		"total": "Total",
 		"go_to_cart": "View cart",
 		"go_to_checkout": "Go to checkout",
+		"more_lines": "+{{count}} more in your cart",
+		"close": "Close cart",
 		"continue_shopping": "Continue shopping",
 		"has_issues": "Some lines can no longer be bought. Remove them to continue.",
 		"bundle_changed": "This bundle has changed since you added it - remove it and add it again.",
