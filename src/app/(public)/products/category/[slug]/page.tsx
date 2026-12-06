@@ -128,7 +128,7 @@ export default async function Page(props: Props) {
 
 				<ProductFeed
 					initialEntries={page?.entries ?? null}
-					initialTotal={page?.total ?? 0}
+					initialHasMore={page?.hasMore ?? false}
 					pageSize={PRODUCT_PAGE_SIZE}
 					language={language}
 					categoryId={category?.id}

@@ -12,8 +12,7 @@ import {
  *
  * Counted in *products*, not cards: under the `expanded` display one product becomes one card
  * per variant, so a page yields an uneven number of cards. The backend paginates on the product
- * for the same reason - `pagination.total` is a product count, and a category heading that said
- * anything else would be counting a thing nobody asked about.
+ * for the same reason, and `pagination.has_more` says whether another page of products follows.
  */
 export const PRODUCT_PAGE_SIZE = 12;
 
@@ -40,14 +39,14 @@ export type ProductListTranslations = Record<
 >;
 
 /**
- * The first page of the catalog, plus the total the pager needs to know when to stop.
+ * The first page of the catalog, plus whether the pager has another page to ask for.
  *
  * `null` means the backend could not be reached - told apart from an empty catalog, which is a
  * legitimate answer and reads very differently to a visitor.
  */
 export async function loadPublicProducts(
 	params: PublicProductsParams,
-): Promise<{ entries: ProductListEntryType[]; total: number } | null> {
+): Promise<{ entries: ProductListEntryType[]; hasMore: boolean } | null> {
 	try {
 		const response = await requestPublicProducts({
 			...params,
@@ -65,7 +64,7 @@ export async function loadPublicProducts(
 
 		return {
 			entries: data?.entries ?? [],
-			total: data?.pagination?.total ?? data?.entries.length ?? 0,
+			hasMore: data?.pagination?.has_more ?? false,
 		};
 	} catch (error) {
 		logger.error('Failed to load the public product list', error, {

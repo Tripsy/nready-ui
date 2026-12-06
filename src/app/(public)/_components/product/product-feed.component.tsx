@@ -8,11 +8,11 @@ import { Configuration } from '@/config/settings.config';
 import { getResponseData } from '@/helpers/api.helper';
 import type {
 	ProductListEntryType,
+	ProductListPageType,
 	ProductListVariantType,
 } from '@/models/product.model';
 import { ProductVariantDisplayEnum } from '@/models/product-display.model';
 import { requestPublicProductsPage } from '@/services/product.service';
-import type { FindFunctionResponseType } from '@/types/action.type';
 import type { Language } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
 
@@ -28,7 +28,7 @@ type ProductCardEntry = {
  *
  * This is where the whole `expanded` / `collapsed` decision lives, and the reason it is a
  * frontend concern at all: the backend stays product-rooted and product-paginated, so neither
- * `pagination.total` nor the facet path has to know which shape the storefront chose.
+ * `pagination.has_more` nor the facet path has to know which shape the storefront chose.
  *
  * A product whose variants did not come back still yields its own card rather than vanishing
  * from an `expanded` grid.
@@ -70,7 +70,7 @@ function toCards(
  */
 export function ProductFeed({
 	initialEntries,
-	initialTotal,
+	initialHasMore,
 	pageSize,
 	language,
 	categoryId,
@@ -80,7 +80,7 @@ export function ProductFeed({
 	translations,
 }: {
 	initialEntries: ProductListEntryType[] | null;
-	initialTotal: number;
+	initialHasMore: boolean;
 	pageSize: number;
 	language: Language;
 	categoryId?: EntityId;
@@ -131,27 +131,20 @@ export function ProductFeed({
 							pagination: {
 								page: 1,
 								limit: pageSize,
-								total: initialTotal,
+								has_more: initialHasMore,
 							},
-						} as FindFunctionResponseType<ProductListEntryType>,
+						} satisfies ProductListPageType,
 					],
 					pageParams: [1],
 				}
 			: undefined,
 		/*
-		 * Counted in products, against a total that is also products - never in cards. Under the
-		 * `expanded` display a page of twelve products can draw thirty cards, and comparing that
-		 * to the total would stop the feed early.
+		 * The backend reads one product past the page and answers `has_more` from it, so the
+		 * decision is its own - never inferred from the cards drawn, which under the `expanded`
+		 * display outnumber the products.
 		 */
-		getNextPageParam: (lastPage, pages) => {
-			const total = lastPage.pagination?.total ?? 0;
-			const loaded = pages.reduce(
-				(count, page) => count + page.entries.length,
-				0,
-			);
-
-			return loaded < total ? pages.length + 1 : undefined;
-		},
+		getNextPageParam: (lastPage, pages) =>
+			lastPage.pagination.has_more ? pages.length + 1 : undefined,
 		enabled: initialEntries !== null,
 	});
 

@@ -61,6 +61,8 @@
 		"total": "Total",
 		"go_to_cart": "Vezi coșul",
 		"go_to_checkout": "Finalizează comanda",
+		"more_lines": "Încă {{count}} în coș",
+		"close": "Închide coșul",
 		"continue_shopping": "Continuă cumpărăturile",
 		"has_issues": "Unele linii nu mai pot fi cumpărate. Elimină-le ca să continui.",
 		"bundle_changed": "Acest pachet s-a schimbat de când l-ai adăugat - elimină-l și adaugă-l din nou.",

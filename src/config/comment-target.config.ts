@@ -1,10 +1,9 @@
 import Routes from '@/config/routes.setup';
 import { getResponseData } from '@/helpers/api.helper';
-import type { ArticleModel } from '@/models/article.model';
+import type { ArticleListPageType } from '@/models/article.model';
 import type { CommentEntityType } from '@/models/comment.model';
 import { CommentEntityTypeEnum } from '@/models/comment.model';
 import { requestPublicArticles } from '@/services/article.service';
-import type { FindFunctionResponseType } from '@/types/action.type';
 import type { Language } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
 
@@ -35,9 +34,7 @@ async function resolveArticleTarget(
 		limit: 1,
 	});
 
-	const entry =
-		getResponseData<FindFunctionResponseType<ArticleModel>>(response)
-			?.entries?.[0];
+	const entry = getResponseData<ArticleListPageType>(response)?.entries?.[0];
 
 	const content = entry?.contents?.[0];
 
