@@ -114,7 +114,7 @@ export default async function Page({ searchParams }: PageProps) {
 				<ProductFeed
 					key={term ?? ''}
 					initialEntries={page?.entries ?? null}
-					initialTotal={page?.total ?? 0}
+					initialHasMore={page?.hasMore ?? false}
 					pageSize={PRODUCT_PAGE_SIZE}
 					language={language}
 					term={term}

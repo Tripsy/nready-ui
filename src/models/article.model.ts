@@ -190,6 +190,20 @@ export type ArticleModel<D = Date | string> = {
 	deleted_at: D;
 };
 
+/**
+ * One page of `GET /public/articles`. Unlike the dashboard listings it carries no `total`: the
+ * backend reads one row past the page instead of counting every listed article, so all it can
+ * say is whether another page follows - which is all the infinite feed asks.
+ */
+export type ArticleListPageType = {
+	entries: ArticleModel[];
+	pagination: {
+		page: number;
+		limit: number;
+		has_more: boolean;
+	};
+};
+
 // Helpers
 /**
  * The wording carried by a row, falling back through the default language and then whatever

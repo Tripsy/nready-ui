@@ -335,6 +335,20 @@ export type ProductListEntryType = Omit<
 >;
 
 /**
+ * One page of `GET /public/products`. Unlike the dashboard listings it carries no `total`: the
+ * backend reads one row past the page instead of counting the sellable catalog, so all it can
+ * say is whether another page follows - which is all the infinite feed asks.
+ */
+export type ProductListPageType = {
+	entries: ProductListEntryType[];
+	pagination: {
+		page: number;
+		limit: number;
+		has_more: boolean;
+	};
+};
+
+/**
  * The product's gallery image, attached by the public endpoints only - the dashboard manages
  * images through the `image` feature instead.
  */

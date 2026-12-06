@@ -171,11 +171,14 @@ export type ReviewOwnModel<D = Date | string> = ReviewPublicModel<D> & {
 	status: ReviewStatus;
 };
 
-/** What `GET /public/reviews/:product_id` answers with. */
+/**
+ * What `GET /public/reviews/:product_id` answers with. No `total`: the backend reads one row past
+ * the page and answers whether another follows. The count a reader sees is `ReviewSummaryType`'s.
+ */
 export type ReviewPublicListType = {
 	entries: ReviewPublicModel[];
 	own: ReviewOwnModel | null;
-	pagination: { page: number; limit: number; total: number };
+	pagination: { page: number; limit: number; has_more: boolean };
 };
 
 /**

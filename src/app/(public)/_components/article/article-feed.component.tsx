@@ -10,6 +10,7 @@ import { cn } from '@/helpers/css.helper';
 import { formatRelativeDate } from '@/helpers/date.helper';
 import {
 	ArticleFeaturedStatusEnum,
+	type ArticleListPageType,
 	type ArticleModel,
 	buildArticlePath,
 	getArticleContentProp,
@@ -17,7 +18,6 @@ import {
 } from '@/models/article.model';
 import { showImage } from '@/models/image.model';
 import { requestPublicArticlesPage } from '@/services/article.service';
-import type { FindFunctionResponseType } from '@/types/action.type';
 import type { Language } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
 
@@ -314,14 +314,14 @@ function SectionHeading({ children }: { children: string }) {
  */
 export function ArticleFeed({
 	initialEntries,
-	initialTotal,
+	initialHasMore,
 	pageSize,
 	language,
 	categoryId,
 	translations,
 }: {
 	initialEntries: ArticleModel[] | null;
-	initialTotal: number;
+	initialHasMore: boolean;
 	pageSize: number;
 	language: Language;
 	categoryId?: EntityId;
@@ -358,22 +358,16 @@ export function ArticleFeed({
 							pagination: {
 								page: 1,
 								limit: pageSize,
-								total: initialTotal,
+								has_more: initialHasMore,
 							},
-						} as FindFunctionResponseType<ArticleModel>,
+						} satisfies ArticleListPageType,
 					],
 					pageParams: [1],
 				}
 			: undefined,
-		getNextPageParam: (lastPage, pages) => {
-			const total = lastPage.pagination?.total ?? 0;
-			const loaded = pages.reduce(
-				(count, page) => count + page.entries.length,
-				0,
-			);
-
-			return loaded < total ? pages.length + 1 : undefined;
-		},
+		// The backend reads one article past the page and answers `has_more` from it
+		getNextPageParam: (lastPage, pages) =>
+			lastPage.pagination.has_more ? pages.length + 1 : undefined,
 		enabled: initialEntries !== null,
 	});
 
