@@ -4,15 +4,21 @@ import {
 	FormManagePlace,
 	type PlaceFormValuesType,
 } from '@/app/(dashboard)/dashboard/place/form-manage-place.component';
+import {
+	FormReplacePlace,
+	type PlaceReplaceFormValuesType,
+} from '@/app/(dashboard)/dashboard/place/form-replace-place.component';
 import { UsageGuidePlace } from '@/app/(dashboard)/dashboard/place/usage-guide-place.component';
 import { ViewPlace } from '@/app/(dashboard)/dashboard/place/view-place.component';
 import { Icons } from '@/components/icon.component';
 import { getLanguageClient, translateBatch } from '@/config/translate.setup';
 import { getFormDataAsEnum, getFormDataAsString } from '@/helpers/form.helper';
+import { mapReplaceApiError } from '@/helpers/form-process.helper';
 import {
 	requestCreate,
 	requestDelete,
 	requestFind,
+	requestReplace,
 	requestRestore,
 	requestUpdate,
 	requestView,
@@ -43,7 +49,7 @@ import type {
 	DataTableValueOptionsType,
 } from '@/types/data-source.type';
 import type { EntityId } from '@/types/entity-id.type';
-import type { FormStateType } from '@/types/form.type';
+import type { FormStateType, ValidatorOutput } from '@/types/form.type';
 
 const validatorMessages = [
 	...sharedValidatorMessages,
@@ -215,6 +221,62 @@ function getFormState(data?: PlaceModel): FormStateType<PlaceFormValuesType> {
 	};
 }
 
+const replaceValidatorMessages = ['invalid_replacement'] as const;
+
+class PlaceReplaceValidator extends BaseValidator<
+	typeof replaceValidatorMessages
+> {
+	manage = () =>
+		z.object({
+			replacement_id: this.validateId(
+				this.getMessage('invalid_replacement'),
+			),
+		});
+}
+
+type PlaceReplaceOutput = ValidatorOutput<PlaceReplaceValidator, 'manage'>;
+
+async function validateReplaceForm(values: PlaceReplaceFormValuesType) {
+	const translations = await translateBatch(
+		replaceValidatorMessages,
+		'place.validation',
+	);
+
+	const validator = new PlaceReplaceValidator(translations);
+
+	return validator.manage().safeParse(values);
+}
+
+function getReplaceFormValues(formData: FormData): PlaceReplaceFormValuesType {
+	return {
+		replacement_id: getFormDataAsString(formData, 'replacement_id'),
+		replacement: getFormDataAsString(formData, 'replacement'),
+		replaced_id: getFormDataAsString(formData, 'replaced_id'),
+		replaced_type: getFormDataAsEnum(
+			formData,
+			'replaced_type',
+			PlaceTypeEnum,
+		),
+	};
+}
+
+// The window opens on the place being replaced; the replacement always starts empty
+function getReplaceFormState(
+	data?: PlaceModel,
+): FormStateType<PlaceReplaceFormValuesType> {
+	return {
+		errors: {},
+		message: null,
+		situation: null,
+		values: {
+			replacement_id: null,
+			replacement: null,
+			replaced_id: data?.id ?? null,
+			replaced_type: data?.place_type ?? null,
+		},
+	};
+}
+
 export type PlaceDataTableFiltersType = {
 	global: { value: string | null; matchMode: 'contains' };
 	place_type: { value: PlaceType | null; matchMode: 'equals' };
@@ -233,6 +295,7 @@ export default async function dataSourceConfig(): Promise<
 				'view.title',
 				'delete.title',
 				'restore.title',
+				'replace.title',
 				'guide.title',
 			] as const,
 			'place.action',
@@ -397,6 +460,32 @@ export default async function dataSourceConfig(): Promise<
 					variant: 'outline',
 					hover: 'default',
 				},
+			},
+			replace: {
+				windowType: 'form',
+				windowTitle: translations['replace.title'],
+				windowComponent: FormReplacePlace,
+				// The policy asks for both: a replace re-points rows and deletes this one
+				permission: ['place', 'delete'],
+				entriesSelection: 'single',
+				customEntryCheck: (entry: PlaceModel) => !entry.deleted_at,
+				operationFunction: (params: PlaceReplaceOutput, id: EntityId) =>
+					requestReplace<PlaceModel>(
+						'place',
+						id,
+						params.replacement_id,
+					),
+				buttonPosition: 'left',
+				button: {
+					variant: 'outline',
+					hover: 'error',
+				},
+				getFormValues: getReplaceFormValues,
+				validateForm: validateReplaceForm,
+				getFormState: getReplaceFormState,
+				mapApiError: mapReplaceApiError(
+					'place.action.replace.not_found',
+				),
 			},
 			view: {
 				windowType: 'view',

@@ -559,6 +559,18 @@ export abstract class BaseValidator<
 	/**
 	 * Validate ID - a UUID, as the API issues them
 	 */
+	// Overload signatures: a required id never comes out empty, so callers need no null check
+	protected validateId(
+		message?: string,
+		optionsData?: { required?: true },
+	): z.ZodType<EntityId>;
+
+	protected validateId(
+		message?: string,
+		optionsData?: { required: false },
+	): z.ZodType<EntityId | TEmpty>;
+
+	// Implementation signature
 	protected validateId(
 		message: string = 'Invalid ID',
 		optionsData?: { required?: boolean },

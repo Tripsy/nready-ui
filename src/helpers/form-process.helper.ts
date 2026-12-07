@@ -47,6 +47,29 @@ export type MapApiErrorFnType<Situation extends string | null> = (
 }>;
 
 /**
+ * The error mapping of a Replace window. A 404 means one of the two rows was deleted after the
+ * window opened - the request does not say which, so the message (`notFoundKey`) asks for a
+ * reload rather than naming one. Setting a mapper turns off `processForm`'s own pass-through of
+ * 409/422 messages, so the service-layer ones (400, 409) pass through here; anything else
+ * returns nothing and falls back to the generic message.
+ */
+export function mapReplaceApiError(
+	notFoundKey: string,
+): MapApiErrorFnType<FormSituationType> {
+	return async (error) => {
+		switch (error.status) {
+			case 404:
+				return { message: await translate(notFoundKey) };
+			case 400:
+			case 409:
+				return { message: error.message };
+			default:
+				return {};
+		}
+	};
+}
+
+/**
  * `ValidatedValues` is what the validator *produces*, which is not always what the form holds:
  * a schema that trims a slug, upper-cases a currency or coerces a typed figure to a number
  * changes the shape on the way through. It defaults to `FormValues`, so a form whose schema only
