@@ -16,6 +16,7 @@ import {
 	Building2,
 	Calendar,
 	CalendarClock,
+	CalendarSync,
 	Camera,
 	Car,
 	ChartNoAxesColumn,
@@ -24,6 +25,7 @@ import {
 	CircleAlert,
 	CircleCheck,
 	CircleEllipsis,
+	CirclePause,
 	CircleSlash,
 	CircleUser,
 	CircleX,
@@ -96,6 +98,7 @@ import {
 	Printer,
 	ReceiptText,
 	RefreshCcw,
+	Repeat,
 	Replace,
 	Route,
 	Rss,
@@ -255,6 +258,9 @@ export const Icons = {
 	StockAdjustment: createIcon(ClipboardCheck),
 	// A return authorization - goods a buyer sends back
 	OrderReturn: createIcon(Undo2),
+	// A subscription renews each period; a plan is the calendar it renews on
+	Subscription: createIcon(Repeat),
+	SubscriptionPlan: createIcon(CalendarSync),
 	Carrier: createIcon(Truck),
 	Logistics: createIcon(Package),
 	Reports: createIcon(ChartNoAxesColumn),
@@ -319,6 +325,7 @@ export const Icons = {
 		Failed: createIcon(CircleAlert),
 		Canceled: createIcon(CircleX),
 		Expired: createIcon(ClockFading),
+		Paused: createIcon(CirclePause),
 		RequiresAction: createIcon(TriangleAlert),
 		AwaitingPayment: createIcon(CreditCard),
 

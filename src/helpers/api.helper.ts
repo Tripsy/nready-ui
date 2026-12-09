@@ -414,6 +414,8 @@ const PLURAL_ENDPOINT_KEYS: ReadonlySet<DataSourceKey> = new Set([
 	'order-return',
 	'shipping',
 	'stock-adjustment',
+	'subscription',
+	'subscription-plan',
 	'term',
 	'user',
 	'vat-rate',
