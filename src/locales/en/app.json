@@ -71,7 +71,8 @@
 		"placeholder_name": "eg: John Doe",
 		"placeholder_email": "eg: example@domain.com",
 		"placeholder_password": "Password",
-		"placeholder_search": "Search…"
+		"placeholder_search": "Search…",
+		"placeholder_select": "Select…"
 	},
 	"window": {
 		"close_all_confirm": "Close all open windows?",
