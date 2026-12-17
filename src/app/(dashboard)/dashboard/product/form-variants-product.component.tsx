@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { type JSX, useMemo } from 'react';
+import { type JSX, useMemo, useState } from 'react';
 import { FormAttributesProduct } from '@/app/(dashboard)/dashboard/product/form-attributes-product.component';
 import {
 	FormComponentCheckbox,
@@ -10,22 +10,28 @@ import {
 } from '@/components/form/form-element.component';
 import { Icons } from '@/components/icon.component';
 import { SlotText } from '@/components/slot-text.component';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Configuration } from '@/config/settings.config';
+import { formatDate } from '@/helpers/date.helper';
 import { formatAmount } from '@/helpers/display.helper';
 import { toOptionsFromEnum } from '@/helpers/form.helper';
 import { replaceVars } from '@/helpers/string.helper';
 import { useElementIds } from '@/hooks/use-element-ids.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
 import type {
+	ProductDeletedVariantType,
 	ProductPriceType,
 	ProductVariantType,
 } from '@/models/product.model';
-import type {
-	ProductAttributeFormType,
-	ProductCategoryAttributeModel,
+import {
+	groupStoredAttributes,
+	type ProductAttributeFormType,
+	type ProductCategoryAttributeModel,
 } from '@/models/product-category-attribute.model';
 import { requestLatestExchangeRates } from '@/services/exchange-rate.service';
+import { requestDeletedProductVariants } from '@/services/product.service';
 import { CurrencyEnum } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
 import type { FormErrorsType } from '@/types/form.type';
@@ -67,6 +73,15 @@ const TRANSLATION_KEYS = [
 	'product.text.label_move_variant_up',
 	'product.text.label_move_variant_down',
 	'product.text.label_remove_variant',
+	'product.text.show_deleted_variants',
+	'product.text.hide_deleted_variants',
+	'product.text.deleted_variants',
+	'product.text.no_deleted_variants',
+	'product.text.deleted_on',
+	'product.text.sku_in_use',
+	'product.text.restore_selected',
+	'product.text.restored_on_save',
+	'product.text.deleted_variants_failed',
 ] as const;
 
 type TranslationsType = Record<(typeof TRANSLATION_KEYS)[number], string>;
@@ -962,7 +977,183 @@ type Props = {
 	attributeDefinitions: ProductCategoryAttributeModel[];
 	/** Passed straight through to every row - see `FormAttributesProduct`. */
 	onDefinitionsChanged?: () => void;
+	/** The stored product, absent on create - which has no withdrawn variants to offer. */
+	productId?: EntityId;
 };
+
+type DeletedVariantsProps = {
+	productId: EntityId;
+	value: ProductVariantFormType[];
+	disabled: boolean;
+	translations: TranslationsType;
+	onRestore: (variants: ProductDeletedVariantType[]) => void;
+};
+
+/**
+ * The product's withdrawn variants, offered back. Restoring puts a row into the editor rather than
+ * calling the API: the save restores it, since `syncVariants` clears `deleted_at` on any stored
+ * SKU the payload names - so the set-wide rules (one default, unique SKUs, required axes) are
+ * checked on the whole set, as for any other edit.
+ *
+ * A variant already back in the editor is hidden by its `id`. One whose SKU a live row now holds
+ * cannot come back - two rows would share the SKU - so it is listed but not selectable.
+ */
+function DeletedVariants({
+	productId,
+	value,
+	disabled,
+	translations,
+	onRestore,
+}: DeletedVariantsProps): JSX.Element {
+	const [selected, setSelected] = useState<ReadonlySet<EntityId>>(
+		() => new Set(),
+	);
+
+	const { data, isLoading, isError } = useQuery({
+		queryKey: ['product', 'deleted-variants', productId],
+		queryFn: () => requestDeletedProductVariants(productId),
+		// Fresh each time the panel opens: a save in another window may have changed the set
+		staleTime: 0,
+	});
+
+	const inForm = useMemo(
+		() => new Set(value.map((variant) => variant.id).filter(Boolean)),
+		[value],
+	);
+
+	const skusInUse = useMemo(
+		() => new Set(value.map((variant) => variant.sku.trim())),
+		[value],
+	);
+
+	const offered = (data ?? []).filter((variant) => !inForm.has(variant.id));
+
+	const toggle = (id: EntityId, checked: boolean) => {
+		setSelected((current) => {
+			const next = new Set(current);
+
+			if (checked) {
+				next.add(id);
+			} else {
+				next.delete(id);
+			}
+
+			return next;
+		});
+	};
+
+	const restore = () => {
+		onRestore(offered.filter((variant) => selected.has(variant.id)));
+		setSelected(new Set());
+	};
+
+	const selectedCount = offered.filter((variant) =>
+		selected.has(variant.id),
+	).length;
+
+	return (
+		<div className="space-y-2 rounded-md border border-dashed border-border p-3">
+			<p className="text-sm font-medium">
+				{translations['product.text.deleted_variants']}
+			</p>
+
+			{isLoading ? (
+				<Icons.Status.Loading className="h-4 w-4 animate-spin" />
+			) : isError ? (
+				<p className="text-sm text-danger">
+					{translations['product.text.deleted_variants_failed']}
+				</p>
+			) : offered.length === 0 ? (
+				<p className="text-sm text-muted">
+					{translations['product.text.no_deleted_variants']}
+				</p>
+			) : (
+				<>
+					<ul className="space-y-1.5">
+						{offered.map((variant) => {
+							const skuInUse = skusInUse.has(variant.sku.trim());
+
+							return (
+								<li
+									key={variant.id}
+									className="flex flex-wrap items-center gap-2 text-sm opacity-80"
+								>
+									<Checkbox
+										id={`deleted-variant-${variant.id}`}
+										isSelected={selected.has(variant.id)}
+										isDisabled={disabled || skuInUse}
+										onChange={(checked: boolean) =>
+											toggle(variant.id, checked)
+										}
+									>
+										<span className="font-mono line-through">
+											{variant.sku}
+										</span>
+									</Checkbox>
+
+									<Badge variant="softDanger" size="xs">
+										{replaceVars(
+											translations['product.text.deleted_on'],
+											{
+												date:
+													formatDate(
+														variant.deleted_at,
+														'date-time',
+													) ?? '',
+											},
+										)}
+									</Badge>
+
+									{variant.prices.map((price) => {
+										const amount = formatAmount(
+											price.sale_price ?? 0,
+											price.currency,
+										);
+
+										return (
+											<span
+												key={price.currency}
+												className="text-xs text-muted"
+											>
+												{amount.value} {amount.currency}
+											</span>
+										);
+									})}
+
+									{skuInUse ? (
+										<span className="text-xs text-warning">
+											{translations['product.text.sku_in_use']}
+										</span>
+									) : null}
+								</li>
+							);
+						})}
+					</ul>
+
+					<div className="space-y-2">
+						<Button
+							type="button"
+							variant="outline"
+							hover="success"
+							size="sm"
+							disabled={disabled || selectedCount === 0}
+							onClick={restore}
+						>
+							<Icons.Action.Restore className="h-4 w-4" />{' '}
+							{translations['product.text.restore_selected']}
+							{selectedCount > 0 ? ` (${selectedCount})` : null}
+						</Button>
+
+						<p className="flex items-center gap-1 text-xs text-muted">
+							<Icons.Info className="h-3.5 w-3.5 shrink-0" />
+							{translations['product.text.restored_on_save']}
+						</p>
+					</div>
+				</>
+			)}
+		</div>
+	);
+}
 
 export function FormVariantsProduct({
 	value,
@@ -972,6 +1163,7 @@ export function FormVariantsProduct({
 	ruleError,
 	attributeDefinitions,
 	onDefinitionsChanged,
+	productId,
 }: Props): JSX.Element {
 	const { translations } = useTranslation(TRANSLATION_KEYS);
 
@@ -1047,6 +1239,28 @@ export function FormVariantsProduct({
 
 	const addVariant = () => {
 		commit([...value, emptyVariant(value.length, value.length === 0)]);
+	};
+
+	const [showDeleted, setShowDeleted] = useState(false);
+
+	/**
+	 * Withdrawn variants back into the set, after the live ones. Never the default unless the
+	 * set has none - the validator wants exactly one, and taking it from a live row would be a
+	 * change the user did not ask for.
+	 */
+	const restoreVariants = (variants: ProductDeletedVariantType[]) => {
+		const hasDefault = value.some((variant) => variant.is_default);
+
+		const restored = variants.map(
+			({ deleted_at: _deletedAt, ...variant }, index) => ({
+				...variant,
+				key: nextVariantKey(),
+				is_default: !hasDefault && index === 0,
+				attributes: groupStoredAttributes(variant.attributes),
+			}),
+		);
+
+		commit([...value, ...restored]);
 	};
 
 	/** Swaps with the neighbour and re-stamps `position` through `commit`. */
@@ -1135,7 +1349,7 @@ export function FormVariantsProduct({
 				</ul>
 			)}
 
-			<div className="flex">
+			<div className="flex flex-wrap gap-2">
 				<Button
 					type="button"
 					variant="ghost"
@@ -1147,7 +1361,33 @@ export function FormVariantsProduct({
 					<Icons.Action.Add className="h-4 w-4" />{' '}
 					{translations['product.text.add_variant']}
 				</Button>
+
+				{productId ? (
+					<Button
+						type="button"
+						variant="ghost"
+						hover="info"
+						onClick={() => setShowDeleted((current) => !current)}
+						aria-expanded={showDeleted}
+						className="p-2 opacity-80 hover:opacity-100"
+					>
+						<Icons.Action.Restore className="h-4 w-4" />{' '}
+						{showDeleted
+							? translations['product.text.hide_deleted_variants']
+							: translations['product.text.show_deleted_variants']}
+					</Button>
+				) : null}
 			</div>
+
+			{productId && showDeleted ? (
+				<DeletedVariants
+					productId={productId}
+					value={value}
+					disabled={disabled}
+					translations={translations}
+					onRestore={restoreVariants}
+				/>
+			) : null}
 
 			{/*
 			 * The whole set as one field. `processForm` rebuilds its values from `FormData`, and
