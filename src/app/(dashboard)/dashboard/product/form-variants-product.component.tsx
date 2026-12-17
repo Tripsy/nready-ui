@@ -1093,7 +1093,9 @@ function DeletedVariants({
 
 									<Badge variant="softDanger" size="xs">
 										{replaceVars(
-											translations['product.text.deleted_on'],
+											translations[
+												'product.text.deleted_on'
+											],
 											{
 												date:
 													formatDate(
@@ -1122,7 +1124,11 @@ function DeletedVariants({
 
 									{skuInUse ? (
 										<span className="text-xs text-warning">
-											{translations['product.text.sku_in_use']}
+											{
+												translations[
+													'product.text.sku_in_use'
+												]
+											}
 										</span>
 									) : null}
 								</li>
@@ -1374,7 +1380,9 @@ export function FormVariantsProduct({
 						<Icons.Action.Restore className="h-4 w-4" />{' '}
 						{showDeleted
 							? translations['product.text.hide_deleted_variants']
-							: translations['product.text.show_deleted_variants']}
+							: translations[
+									'product.text.show_deleted_variants'
+								]}
 					</Button>
 				) : null}
 			</div>
