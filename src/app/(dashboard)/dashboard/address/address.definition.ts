@@ -40,8 +40,10 @@ class AddressValidator extends BaseValidator<typeof validatorMessages> {
 	manage = (isSubmit: boolean = true) =>
 		z
 			.object({
+				// Required on submit, checked in superRefine: while typing, the city is free text
+				// with no id yet
 				city_id: this.validateId(this.getMessage('invalid_city_id'), {
-					required: false, // Further check is done in superRefine
+					required: false,
 				}),
 				city: this.validateString(this.getMessage('invalid_city'), {
 					required: false,
@@ -60,7 +62,9 @@ class AddressValidator extends BaseValidator<typeof validatorMessages> {
 				}),
 			})
 			.superRefine((data, ctx) => {
-				if (isSubmit && data.city && !data.city_id) {
+				// Every address names its city - the API refuses one without (`address.city_id`
+				// is NOT NULL). Reported on `city`, the field the reader sees
+				if (isSubmit && !data.city_id) {
 					ctx.addIssue({
 						path: ['city'],
 						message: this.getMessage('invalid_city_id'),
