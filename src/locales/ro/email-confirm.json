@@ -5,11 +5,12 @@
 	"message": {
 		"success": "Succes! Adresa ta de email a fost confirmată.",
 		"failed": "Procedura de confirmare a emailului nu s-a finalizat cu succes.",
-		"signed_in": "Adresa ta de email a fost confirmată și ești autentificat. Te ducem la contul tău..."
+		"signed_in": "Adresa ta de email a fost confirmată și ești autentificat. Te ducem la contul tău...",
+		"confirming": "Se confirmă adresa de email..."
 	},
 	"form": {
 		"title": "Confirmare email",
-		"description": "Apasă butonul de mai jos pentru a confirma adresa de email."
+		"description": "Confirmăm adresa ta de email."
 	},
 	"link": {
 		"success_prompt": "Ce urmează? Vezi",
@@ -23,8 +24,5 @@
 		"or_request": "sau poți cere",
 		"confirm_again": "un nou link de confirmare",
 		"confirm_again_title": "Retrimite linkul de confirmare"
-	},
-	"action": {
-		"submit": "Confirmă emailul"
 	}
 }

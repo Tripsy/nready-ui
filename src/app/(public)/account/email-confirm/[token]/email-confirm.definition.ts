@@ -4,7 +4,7 @@ import type { FormErrorsType, FormSituationType } from '@/types/form.type';
 export const EMAIL_CONFIRM_TRANSLATION_KEYS = [
 	'email-confirm.form.title',
 	'email-confirm.form.description',
-	'email-confirm.action.submit',
+	'email-confirm.message.confirming',
 	'email-confirm.message.signed_in',
 	'email-confirm.link.success_prompt',
 	'email-confirm.link.account',
@@ -24,7 +24,7 @@ export type EmailConfirmTranslations = Record<
 	string
 >;
 
-/** The form has no fields - the button only proves a person, not a link scanner, is here. */
+/** The confirmation has no fields - the token travels on the form state. */
 export type EmailConfirmFormValuesType = Record<string, never>;
 
 export type EmailConfirmSituationType = FormSituationType;

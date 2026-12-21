@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect, useRef } from 'react';
 import { emailConfirmAction } from '@/app/(public)/account/email-confirm/[token]/email-confirm.action';
 import {
 	type EmailConfirmResultType,
 	EmailConfirmState,
 	type EmailConfirmTranslations,
 } from '@/app/(public)/account/email-confirm/[token]/email-confirm.definition';
-import { FormComponentSubmit } from '@/components/form/form-element.component';
 import { FormWrapperComponent } from '@/components/form/form-wrapper';
 import {
 	ErrorComponent,
@@ -22,9 +21,10 @@ type EmailConfirmProps = {
 };
 
 /**
- * Confirms on a click, never on load. Mail scanners open every link in a message before the
- * user does; a page that confirmed while rendering would let the scanner spend the single-use
- * activation - and the session it opens - leaving the user with "already active".
+ * Confirms as soon as the page has hydrated - no click. The request goes out from an effect in
+ * the browser, never while the server renders: a mail scanner that only fetches the link's HTML
+ * cannot spend the single-use activation (and the session it opens). One that runs the page's
+ * JavaScript still can, and the user then lands on "already active" and signs in as usual.
  */
 export default function EmailConfirm({ translations }: EmailConfirmProps) {
 	const params = useParams<{ token: string }>();
@@ -33,6 +33,22 @@ export default function EmailConfirm({ translations }: EmailConfirmProps) {
 		...EmailConfirmState,
 		token: params.token,
 	});
+
+	// Once per mount: React's development double-run of effects would otherwise send a second
+	// request, which loses the single-use activation and reports "already active"
+	const requested = useRef(false);
+
+	useEffect(() => {
+		if (requested.current) {
+			return;
+		}
+
+		requested.current = true;
+
+		startTransition(() => {
+			action(new FormData());
+		});
+	}, [action]);
 
 	const signedIn =
 		state.situation === 'success' &&
@@ -117,16 +133,11 @@ export default function EmailConfirm({ translations }: EmailConfirmProps) {
 			title={translations['email-confirm.form.title']}
 			description={translations['email-confirm.form.description']}
 		>
-			<form action={action} className="form-section">
-				<FormComponentSubmit
-					pending={pending}
-					submitted={false}
-					error={false}
-					button={{
-						label: translations['email-confirm.action.submit'],
-					}}
-				/>
-			</form>
+			<p className="text-center text-muted" aria-live="polite">
+				{pending || state.situation === null
+					? translations['email-confirm.message.confirming']
+					: ''}
+			</p>
 		</FormWrapperComponent>
 	);
 }
