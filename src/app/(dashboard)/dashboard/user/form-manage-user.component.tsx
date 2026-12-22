@@ -188,7 +188,10 @@ export function FormManageUser() {
 					fieldValue={formValues.password_expire_at ?? ''}
 					disabled={pending}
 					onChange={(e) =>
-						handleChange('password_expire_at', e.target.value || null)
+						handleChange(
+							'password_expire_at',
+							e.target.value || null,
+						)
 					}
 					error={errors.password_expire_at}
 				/>

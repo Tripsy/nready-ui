@@ -56,9 +56,9 @@ const emailConfirmSchema = z.object({});
 export async function validateFormEmailConfirm(
 	values: EmailConfirmFormValuesType,
 ) {
-	return emailConfirmSchema.safeParse(values) as z.ZodSafeParseResult<
-		EmailConfirmFormValuesType
-	>;
+	return emailConfirmSchema.safeParse(
+		values,
+	) as z.ZodSafeParseResult<EmailConfirmFormValuesType>;
 }
 
 export function getEmailConfirmFormValues(): EmailConfirmFormValuesType {

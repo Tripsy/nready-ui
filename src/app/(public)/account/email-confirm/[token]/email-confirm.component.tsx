@@ -109,7 +109,9 @@ export default function EmailConfirm({ translations }: EmailConfirmProps) {
 					<Link
 						href={Routes.get('register')}
 						className="text-accent font-medium hover:underline"
-						title={translations['email-confirm.link.register_title']}
+						title={
+							translations['email-confirm.link.register_title']
+						}
 					>
 						{translations['email-confirm.link.register']}
 					</Link>{' '}
@@ -118,7 +120,9 @@ export default function EmailConfirm({ translations }: EmailConfirmProps) {
 						href={Routes.get('email-confirm-send')}
 						className="text-accent font-medium hover:underline"
 						title={
-							translations['email-confirm.link.confirm_again_title']
+							translations[
+								'email-confirm.link.confirm_again_title'
+							]
 						}
 					>
 						{translations['email-confirm.link.confirm_again']}

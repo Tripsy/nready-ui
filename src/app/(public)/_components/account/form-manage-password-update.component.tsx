@@ -43,22 +43,24 @@ export function FormManagePasswordUpdate() {
 		<>
 			{accountHasPassword && (
 				<FormComponentPassword<PasswordUpdateFormValuesType>
-				labelText={translations['account.field.password_current']}
-				id={elementIds.passwordCurrent}
-				fieldName="password_current"
-				fieldValue={formValues.password_current ?? ''}
-				placeholderText={
-					translations['account.field.password_current_placeholder']
-				}
-				autoComplete="current-password"
-				disabled={pending}
-				onChange={(e) =>
-					handleChange('password_current', e.target.value)
-				}
-				error={errors.password_current}
-				showPassword={showPassword}
-				setShowPassword={setShowPassword}
-			/>
+					labelText={translations['account.field.password_current']}
+					id={elementIds.passwordCurrent}
+					fieldName="password_current"
+					fieldValue={formValues.password_current ?? ''}
+					placeholderText={
+						translations[
+							'account.field.password_current_placeholder'
+						]
+					}
+					autoComplete="current-password"
+					disabled={pending}
+					onChange={(e) =>
+						handleChange('password_current', e.target.value)
+					}
+					error={errors.password_current}
+					showPassword={showPassword}
+					setShowPassword={setShowPassword}
+				/>
 			)}
 
 			<FormComponentPassword<PasswordUpdateFormValuesType>
@@ -74,7 +76,9 @@ export function FormManagePasswordUpdate() {
 				error={errors.password_new}
 				showPassword={showPassword}
 				// The visibility toggle sits on the first field shown
-				setShowPassword={accountHasPassword ? undefined : setShowPassword}
+				setShowPassword={
+					accountHasPassword ? undefined : setShowPassword
+				}
 			/>
 
 			<FormComponentPassword<PasswordUpdateFormValuesType>

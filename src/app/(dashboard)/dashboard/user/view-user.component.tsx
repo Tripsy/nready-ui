@@ -104,7 +104,10 @@ export function ViewUser({ entry }: { entry: UserModel }) {
 				{entry.password_expire_at && (
 					<ViewField
 						label={translations['user.field.password_expire_at']}
-						value={formatDate(entry.password_expire_at, 'date-time')}
+						value={formatDate(
+							entry.password_expire_at,
+							'date-time',
+						)}
 					/>
 				)}
 				{entry.deleted_at && (
