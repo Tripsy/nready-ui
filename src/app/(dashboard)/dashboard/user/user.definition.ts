@@ -60,6 +60,7 @@ const validatorMessages = [
 	'invalid_password',
 	'password_confirm_required',
 	'invalid_operator_type',
+	'invalid_password_expire_at',
 ] as const;
 
 class UserValidator extends BaseValidator<typeof validatorMessages> {
@@ -81,6 +82,11 @@ class UserValidator extends BaseValidator<typeof validatorMessages> {
 		operator_type: this.validateEnum(
 			UserOperatorTypeEnum,
 			this.getMessage('invalid_operator_type'),
+			{ required: false },
+		),
+		// Any date the input can hold; the API checks it again
+		password_expire_at: this.validateString(
+			this.getMessage('invalid_password_expire_at'),
 			{ required: false },
 		),
 	});
@@ -208,6 +214,31 @@ async function validateFormUpdate(values: UserFormValuesType) {
 	return validator.update.safeParse(values);
 }
 
+/** `YYYY-MM-DDTHH:mm` for a `datetime-local` input, in the device's zone. */
+function toLocalInput(value: Date | string | null | undefined): string | null {
+	if (!value) {
+		return null;
+	}
+
+	const date = new Date(value);
+	const offset = date.getTimezoneOffset() * 60_000;
+
+	return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+}
+
+/**
+ * The form values as the API takes them: the deadline as an ISO instant, or `null` - which on
+ * an update clears it, so an emptied field removes the deadline rather than keeping it.
+ */
+function toUserPayload(values: UserFormValuesType): UserFormValuesType {
+	return {
+		...values,
+		password_expire_at: values.password_expire_at
+			? new Date(values.password_expire_at).toISOString()
+			: null,
+	};
+}
+
 function getFormValues(formData: FormData): UserFormValuesType {
 	return {
 		name: getFormDataAsString(formData, 'name'),
@@ -225,6 +256,7 @@ function getFormValues(formData: FormData): UserFormValuesType {
 			'operator_type',
 			UserOperatorTypeEnum,
 		),
+		password_expire_at: getFormDataAsString(formData, 'password_expire_at'),
 	};
 }
 
@@ -241,6 +273,7 @@ function getFormState(data?: UserModel): FormStateType<UserFormValuesType> {
 			language: data?.language ?? LanguageEnum.EN,
 			role: data?.role ?? UserRoleEnum.MEMBER,
 			operator_type: data?.operator_type ?? null,
+			password_expire_at: toLocalInput(data?.password_expire_at),
 		},
 	};
 }
@@ -431,7 +464,7 @@ export default async function dataSourceConfig(): Promise<
 				operationFunction: (params: UserFormValuesType) =>
 					requestCreate<UserModel, UserFormValuesType>(
 						'user',
-						params,
+						toUserPayload(params),
 					),
 				buttonPosition: 'right',
 				button: {
@@ -452,7 +485,7 @@ export default async function dataSourceConfig(): Promise<
 				operationFunction: (params: UserFormValuesType, id: EntityId) =>
 					requestUpdate<UserModel, UserFormValuesType>(
 						'user',
-						params,
+						toUserPayload(params),
 						id,
 					),
 				buttonPosition: 'left',

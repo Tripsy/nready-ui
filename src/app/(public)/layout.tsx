@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/layout/footer.default';
 import { Header } from '@/components/layout/header.default';
+import { PasswordNotice } from '@/components/layout/password-notice.component';
 import { WindowContainer } from '@/components/window/window-container.component';
 import { Configuration } from '@/config/settings.config';
 import { getLanguage, translateBatch } from '@/config/translate.setup';
@@ -17,6 +18,7 @@ export default async function Layout({
 
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
+			<PasswordNotice />
 			<Header
 				currentLanguage={currentLanguage}
 				supportedLanguages={supportedLanguages}

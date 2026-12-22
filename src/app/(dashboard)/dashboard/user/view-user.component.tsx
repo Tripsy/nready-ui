@@ -26,6 +26,7 @@ const TRANSLATION_KEYS = [
 	'user.field.name',
 	'user.field.role',
 	'user.field.status',
+	'user.field.password_expire_at',
 	'user.field.updated_at',
 	'user.section.account_info',
 	'user.section.profile',
@@ -100,6 +101,12 @@ export function ViewUser({ entry }: { entry: UserModel }) {
 						</div>
 					}
 				/>
+				{entry.password_expire_at && (
+					<ViewField
+						label={translations['user.field.password_expire_at']}
+						value={formatDate(entry.password_expire_at, 'date-time')}
+					/>
+				)}
 				{entry.deleted_at && (
 					<ViewField
 						label={translations['user.field.deleted_at']}

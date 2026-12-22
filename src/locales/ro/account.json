@@ -40,7 +40,7 @@
 		"session_destroy_success": "Sesiunea a fost închisă cu succes",
 		"session_destroy_error": "Eroare la închiderea sesiunii",
 		"delete_warning": "Aceasta pornește procesul de ștergere a contului tău, care poate dura între 5 și 30 de zile. Vei pierde accesul la cont imediat.",
-		"no_password_hint": "Acest cont nu are parolă. Folosește „Ți-ai uitat parola” din pagina de autentificare pentru a seta una."
+		"no_password_hint": "Acest cont nu are parolă. Setează una mai sus, la Parolă."
 	},
 	"field": {
 		"name": "Nume",
@@ -59,6 +59,12 @@
 		"sessions": "Sesiuni",
 		"social": "Autentificare prin rețele sociale"
 	},
+	"notice": {
+		"password_set": "Setează o parolă pentru cont până la {{date}}.",
+		"password_change": "Parola ta expiră pe {{date}} - schimb-o ca să te poți autentifica în continuare.",
+		"password_expired": "Parola ta a expirat pe {{date}} - setează una nouă ca să te poți autentifica în continuare.",
+		"password_link": "Mergi la contul meu"
+	},
 	"label": {
 		"full_name": "Nume complet",
 		"email": "Adresă de email",
@@ -69,7 +75,7 @@
 		"not_verified": "Neverificat",
 		"last_updated": "Ultima actualizare:",
 		"last_used": "Ultima utilizare:",
-		"password_not_set": "Nesetată - te autentifici printr-un furnizor social",
+		"password_not_set": "Nesetată",
 		"linked": "Conectat",
 		"not_linked": "Neconectat - autentifică-te cu {{provider}} folosind adresa de email a acestui cont pentru a-l conecta.",
 		"active_session": "Sesiune activă"

@@ -7,6 +7,7 @@ import { SideMenu } from '@/app/(dashboard)/_components/side-menu.component';
 import { SideMenuToggle } from '@/app/(dashboard)/_components/side-menu-toggle.component';
 import { DashboardProvider } from '@/app/(dashboard)/_providers/dashboard.provider';
 import { LogoComponent } from '@/components/layout/logo.default';
+import { PasswordNotice } from '@/components/layout/password-notice.component';
 import { ToggleTheme } from '@/components/layout/toggle-theme';
 import { UserMenu } from '@/components/layout/user-menu.component';
 import ProtectedRoute from '@/components/protected-route.component';
@@ -51,6 +52,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
 	return (
 		<DashboardProvider>
 			<div className="dashboard-layout min-h-screen bg-background">
+				<PasswordNotice />
 				<Header translations={translations} />
 				<DashboardSearchBar />
 				<ProtectedRoute routeAuth={RouteAuthEnum.PROTECTED}>

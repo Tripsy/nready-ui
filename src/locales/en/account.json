@@ -40,7 +40,7 @@
 		"session_destroy_success": "Session destroyed with success",
 		"session_destroy_error": "Error destroying session",
 		"delete_warning": "This starts the process of deleting your account, which may take between 5–30 days. You will lose access to your account immediately.",
-		"no_password_hint": "This account has no password. Use “Forgot your password” on the login page to set one."
+		"no_password_hint": "This account has no password. Set one above, under Password."
 	},
 	"field": {
 		"name": "Name",
@@ -59,6 +59,12 @@
 		"sessions": "Sessions",
 		"social": "Social Sign-in"
 	},
+	"notice": {
+		"password_set": "Set a password for your account by {{date}}.",
+		"password_change": "Your password expires on {{date}} - change it to keep signing in.",
+		"password_expired": "Your password expired on {{date}} - set a new one to keep signing in.",
+		"password_link": "Go to my account"
+	},
 	"label": {
 		"full_name": "Full Name",
 		"email": "Email Address",
@@ -69,7 +75,7 @@
 		"not_verified": "Not Verified",
 		"last_updated": "Last updated:",
 		"last_used": "Last used:",
-		"password_not_set": "Not set - you sign in with a social provider",
+		"password_not_set": "Not set",
 		"linked": "Linked",
 		"not_linked": "Not linked - sign in with {{provider}} using this account’s email address to link it.",
 		"active_session": "Active Session"

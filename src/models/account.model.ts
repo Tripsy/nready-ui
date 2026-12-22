@@ -89,5 +89,37 @@ export function prepareAccountModel(data: AccountModel): AccountModel {
 		'updated_at',
 		'deleted_at',
 		'password_updated_at',
+		'password_expire_at',
 	]) as unknown as AccountModel;
+}
+
+/** How long before `password_expire_at` the UI starts asking for a new password: 3 days. */
+export const PASSWORD_NOTICE_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * What the account is asked to do about its password, if anything: `set` a first one (no
+ * password yet) or `change` the one it has, once `password_expire_at` is within
+ * `PASSWORD_NOTICE_WINDOW_MS`; `null` otherwise. `expired` says the date has passed.
+ */
+export function passwordNotice(
+	auth: AccountModel | null,
+	now: Date = new Date(),
+): { action: 'set' | 'change'; deadline: Date; expired: boolean } | null {
+	const deadline = auth?.password_expire_at;
+
+	if (!deadline) {
+		return null;
+	}
+
+	const remaining = new Date(deadline).getTime() - now.getTime();
+
+	if (remaining > PASSWORD_NOTICE_WINDOW_MS) {
+		return null;
+	}
+
+	return {
+		action: hasPassword(auth) ? 'change' : 'set',
+		deadline: new Date(deadline),
+		expired: remaining <= 0,
+	};
 }

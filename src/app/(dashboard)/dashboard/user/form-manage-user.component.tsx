@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
 	FormComponentEmail,
+	FormComponentInput,
 	FormComponentName,
 	FormComponentPassword,
 	FormComponentRadio,
@@ -34,7 +35,9 @@ const TRANSLATION_KEYS = [
 	'user.field.operator_type',
 	'user.field.password',
 	'user.field.password_confirm',
+	'user.field.password_expire_at',
 	'user.field.role',
+	'user.text.password_expire_hint',
 	'user.text.placeholder_password_confirm',
 	...enumTranslationKeys('user.enum.role', UserRoleEnum),
 	...enumTranslationKeys('user.enum.operator_type', UserOperatorTypeEnum),
@@ -48,6 +51,9 @@ export type UserFormValuesType = {
 	language: Language;
 	role: UserRole;
 	operator_type: UserOperatorType | null;
+	// `YYYY-MM-DDTHH:mm` in the device's zone, as the `datetime-local` input holds it; sent as
+	// an ISO instant, or `null` for no deadline (`toUserPayload`)
+	password_expire_at: string | null;
 };
 
 const languages = toOptionsFromEnum(LanguageEnum, {
@@ -120,6 +126,7 @@ export function FormManageUser() {
 		'language',
 		'role',
 		'operatorType',
+		'passwordExpireAt',
 	] as const);
 
 	return (
@@ -171,6 +178,24 @@ export function FormManageUser() {
 				error={errors.password_confirm}
 				showPassword={showPassword}
 			/>
+
+			<div>
+				<FormComponentInput<UserFormValuesType>
+					labelText={translations['user.field.password_expire_at']}
+					id={elementIds.passwordExpireAt}
+					fieldType="datetime-local"
+					fieldName="password_expire_at"
+					fieldValue={formValues.password_expire_at ?? ''}
+					disabled={pending}
+					onChange={(e) =>
+						handleChange('password_expire_at', e.target.value || null)
+					}
+					error={errors.password_expire_at}
+				/>
+				<p className="mt-1 text-xs text-muted">
+					{translations['user.text.password_expire_hint']}
+				</p>
+			</div>
 
 			<FormComponentSelect<UserFormValuesType>
 				labelText={translations['user.field.language']}

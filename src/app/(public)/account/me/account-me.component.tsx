@@ -264,11 +264,11 @@ export default function AccountMe() {
 									{translations['account.label.password']}
 								</div>
 								{/*
-								 * A social sign-in account has no password, so there is
-								 * nothing to change and no meaningful "last updated" -
-								 * `password_updated_at` is stamped at creation regardless.
-								 * Setting a first one goes through password recovery, which
-								 * proves ownership by email instead of by current password.
+								 * A social sign-in account has no password, so there is no
+								 * meaningful "last updated" - `password_updated_at` is
+								 * stamped at creation regardless. It sets its first one
+								 * through the same form, which then asks for no current
+								 * password.
 								 */}
 								{accountHasPassword ? (
 									<p className="text-xs italic">
@@ -296,43 +296,25 @@ export default function AccountMe() {
 									</p>
 								)}
 							</div>
-							{accountHasPassword ? (
-								<Button
-									type="button"
-									onClick={openPasswordUpdate}
-									title={
-										translations[
-											'account.button.password_title'
-										]
-									}
-									variant="outline"
-									size="sm"
-									className="cursor-pointer"
-								>
-									<Icons.Password />{' '}
-									{translations['account.button.change']}
-								</Button>
-							) : (
-								/*
-								 * Styled as a button to match the sibling "Change"
-								 * action, but kept an anchor: it navigates to password
-								 * recovery, so middle-click and open-in-new-tab should
-								 * keep working.
-								 */
-								<Link
-									href={Routes.get('password-recover')}
-									variant="outline"
-									size="sm"
-									className="cursor-pointer self-center"
-								>
-									<Icons.Password />{' '}
-									{
-										translations[
+							<Button
+								type="button"
+								onClick={openPasswordUpdate}
+								title={
+									translations[
+										'account.button.password_title'
+									]
+								}
+								variant="outline"
+								size="sm"
+								className="cursor-pointer self-center"
+							>
+								<Icons.Password />{' '}
+								{accountHasPassword
+									? translations['account.button.change']
+									: translations[
 											'account.button.set_password'
-										]
-									}
-								</Link>
-							)}
+										]}
+							</Button>
 						</div>
 					</div>
 

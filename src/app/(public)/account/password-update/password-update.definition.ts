@@ -25,8 +25,11 @@ const validatorMessages = [
 class PasswordUpdateValidator extends BaseValidator<typeof validatorMessages> {
 	passwordUpdate = z
 		.object({
+			// Optional: an account without a password sets its first one here and sends none.
+			// The API still requires it whenever the account has one.
 			password_current: this.validateString(
 				this.getMessage('invalid_password_current'),
+				{ required: false },
 			),
 			password_new: this.validatePassword(
 				{
