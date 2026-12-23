@@ -1,7 +1,7 @@
 import {
 	getReviewFormValues,
-	type ReviewFormValuesType,
 	type ReviewStateType,
+	type ReviewValidatedValues,
 	reviewRatingFromValues,
 	validateFormReview,
 } from '@/components/review/review.definition';
@@ -21,10 +21,10 @@ import type { EntityId } from '@/types/entity-id.type';
  * `variant_id` is sent on the first write only. It says which variant the reviewer received, and a
  * revision is not the moment to change that: the text may be rewritten, what was bought cannot.
  */
-async function writeReviewOperation(values: ReviewFormValuesType) {
+async function writeReviewOperation(values: ReviewValidatedValues) {
 	const productId = values.product_id as EntityId;
 	const rating = reviewRatingFromValues(values);
-	const content = values.content as string;
+	const content = values.content;
 
 	if (values.has_own) {
 		return requestUpdateOwnReview(productId, {

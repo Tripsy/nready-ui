@@ -174,7 +174,10 @@ class OrderReturnValidator extends BaseValidator<typeof validatorMessages> {
 			})
 			// Stated as a pair, like on a shipment - the backend refuses one without the other
 			.superRefine((data, ctx) => {
-				if ((data.price === null) !== (data.vat_rate === null)) {
+				if (
+					(data.price === undefined) !==
+					(data.vat_rate === undefined)
+				) {
 					ctx.addIssue({
 						path: ['price'],
 						message: this.getMessage('price_vat_pair'),
@@ -374,7 +377,9 @@ function prepareApproveParams(values: OrderReturnApproveFormValuesType) {
 					method: values.method as (typeof ShippingMethodEnum)[keyof typeof ShippingMethodEnum],
 				}
 			: {}),
-		...(values.price !== null && values.vat_rate !== null
+		// Parsed values: one left blank is `undefined`, not the form's `null`
+		...(typeof values.price === 'number' &&
+		typeof values.vat_rate === 'number'
 			? { price: values.price, vat_rate: values.vat_rate }
 			: {}),
 		...(values.response ? { response: values.response } : {}),

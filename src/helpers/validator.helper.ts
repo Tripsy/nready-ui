@@ -165,23 +165,21 @@ export abstract class IsValidator {
 	}
 }
 
-type EmptyValue = null | undefined;
-
+/**
+ * A blank field arrives as `null` (`getFormDataAsString`) and is parsed as `undefined`: every
+ * `validate*` helper called with `required: false` yields `T | undefined`, and that is what a
+ * chained `refine` receives. `null` is never passed on to the schema, where `z.coerce.number()`
+ * would turn it into `0`.
+ */
 export abstract class BaseValidator<
 	TMessage extends ReadonlyArray<string>,
-	TEmpty extends EmptyValue = null,
 > extends IsValidator {
-	private readonly emptyValue: TEmpty;
 	private readonly message: Record<TMessage[number], string>;
 
-	constructor(
-		message: Record<TMessage[number], string>,
-		options?: { emptyValue?: TEmpty },
-	) {
+	constructor(message: Record<TMessage[number], string>) {
 		super();
 
 		this.message = message;
-		this.emptyValue = options?.emptyValue ?? (undefined as TEmpty);
 	}
 
 	protected getMessage<K extends TMessage[number]>(
@@ -193,35 +191,27 @@ export abstract class BaseValidator<
 	}
 
 	/**
-	 * Coerces null input values to the configured empty value (null or undefined)
-	 * before passing to the schema.
+	 * Turns a null input into `undefined` before passing it to the schema.
 	 *
 	 * @param {z.ZodTypeAny} schema - The Zod schema to apply the transformation to
-	 * @returns A preprocessed schema that converts null to the configured empty value
+	 * @returns A preprocessed schema that converts null to `undefined`
 	 */
 	private coerceEmpty(schema: z.ZodTypeAny) {
-		const empty = this.emptyValue;
-
 		return z.preprocess((val) => {
-			return val === null ? empty : val;
+			return val === null ? undefined : val;
 		}, schema);
 	}
 
 	/**
 	 * Preprocesses a schema to handle optional fields
+	 *
+	 * An empty string counts as blank next to `null`: the submit reads blanks as `null`, but the
+	 * live validation runs on the form state, where a cleared input holds `''`.
 	 */
 	private preprocessOptional<T extends z.ZodTypeAny>(schema: T) {
-		const empty = this.emptyValue;
-
-		return z.preprocess(
-			(val) => {
-				if (val === null || val === undefined || val === '') {
-					return empty;
-				}
-				return val;
-			},
-			empty === null ? schema.nullable() : schema.optional(),
-		);
+		return z.preprocess((val) => {
+			return val === null || val === '' ? undefined : val;
+		}, schema.optional());
 	}
 
 	/**
@@ -281,7 +271,7 @@ export abstract class BaseValidator<
 			| string
 			| { invalid?: string; min_chars?: string; max_chars?: string },
 		optionsData?: { required: false; minChars?: number; maxChars?: number },
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validateString(
@@ -293,7 +283,7 @@ export abstract class BaseValidator<
 			minChars?: number;
 			maxChars?: number;
 		},
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const defaultMessages: Record<string, string> = {
 			invalid: 'Invalid value (e.g.: string required)',
 		};
@@ -341,7 +331,7 @@ export abstract class BaseValidator<
 		}
 
 		return this.preprocessOptional(baseSchema) as z.ZodType<
-			string | TEmpty
+			string | undefined
 		>;
 	}
 
@@ -395,7 +385,7 @@ export abstract class BaseValidator<
 			onlyPositive?: boolean;
 			allowDecimals?: number;
 		},
-	): z.ZodType<number | TEmpty>;
+	): z.ZodType<number | undefined>;
 
 	// Implementation signature
 	protected validateNumber(
@@ -412,7 +402,7 @@ export abstract class BaseValidator<
 			onlyPositive?: boolean;
 			allowDecimals?: number;
 		},
-	): z.ZodType<number | TEmpty> {
+	): z.ZodType<number | undefined> {
 		const options = {
 			required: true,
 			onlyPositive: true,
@@ -468,7 +458,7 @@ export abstract class BaseValidator<
 		}
 
 		return this.preprocessOptional(baseSchema) as z.ZodType<
-			number | TEmpty
+			number | undefined
 		>;
 	}
 
@@ -486,14 +476,14 @@ export abstract class BaseValidator<
 		enumObj: T,
 		message: string,
 		optionsData: { required: false },
-	): z.ZodType<T[keyof T] | TEmpty>;
+	): z.ZodType<T[keyof T] | undefined>;
 
 	// Implementation signature
 	protected validateEnum<T extends Record<string, string>>(
 		enumObj: T,
 		message: string,
 		optionsData?: { required?: boolean },
-	): z.ZodType<T[keyof T] | TEmpty> {
+	): z.ZodType<T[keyof T] | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -507,7 +497,7 @@ export abstract class BaseValidator<
 		}
 
 		return this.preprocessOptional(baseSchema) as unknown as z.ZodType<
-			T[keyof T] | TEmpty
+			T[keyof T] | undefined
 		>;
 	}
 
@@ -523,7 +513,7 @@ export abstract class BaseValidator<
 	protected validateBoolean(
 		message: string,
 		optionsData: { required: false },
-	): z.ZodType<boolean | TEmpty>;
+	): z.ZodType<boolean | undefined>;
 
 	// Implementation signature
 	protected validateBoolean(
@@ -531,7 +521,7 @@ export abstract class BaseValidator<
 		optionsData?: {
 			required?: boolean;
 		},
-	): z.ZodType<boolean | TEmpty> {
+	): z.ZodType<boolean | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -568,13 +558,13 @@ export abstract class BaseValidator<
 	protected validateId(
 		message?: string,
 		optionsData?: { required: false },
-	): z.ZodType<EntityId | TEmpty>;
+	): z.ZodType<EntityId | undefined>;
 
 	// Implementation signature
 	protected validateId(
 		message: string = 'Invalid ID',
 		optionsData?: { required?: boolean },
-	): z.ZodType<EntityId | TEmpty> {
+	): z.ZodType<EntityId | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -591,7 +581,7 @@ export abstract class BaseValidator<
 		}
 
 		return this.preprocessOptional(baseSchema) as z.ZodType<
-			EntityId | TEmpty
+			EntityId | undefined
 		>;
 	}
 
@@ -679,7 +669,7 @@ export abstract class BaseValidator<
 			maxPastSeconds?: number;
 			maxFutureSeconds?: number;
 		},
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validateDate(
@@ -698,7 +688,7 @@ export abstract class BaseValidator<
 			maxPastSeconds?: number;
 			maxFutureSeconds?: number;
 		},
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const options = {
 			required: true,
 			dateFormat: /^\d{4}-\d{2}-\d{2}/,
@@ -793,7 +783,7 @@ export abstract class BaseValidator<
 		}
 
 		return this.preprocessOptional(baseSchema) as z.ZodType<
-			string | TEmpty
+			string | undefined
 		>;
 	}
 
@@ -868,7 +858,7 @@ export abstract class BaseValidator<
 			minTime?: string;
 			maxTime?: string;
 		},
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validateTime(
@@ -886,7 +876,7 @@ export abstract class BaseValidator<
 			minTime?: string;
 			maxTime?: string;
 		},
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const options = {
 			required: true,
 			minuteInterval: 1,
@@ -985,12 +975,9 @@ export abstract class BaseValidator<
 			return this.coerceEmpty(timeSchema) as z.ZodType<string>;
 		}
 
-		// No '' -> undefined transform: the refinements above reject the empty string
-		// before it could reach one, and form values arrive as null (getFormDataAsString),
-		// which coerceEmpty already maps to the empty value.
-		const optionalSchema = timeSchema.optional();
-
-		return this.coerceEmpty(optionalSchema) as z.ZodType<string | TEmpty>;
+		return this.preprocessOptional(timeSchema) as z.ZodType<
+			string | undefined
+		>;
 	}
 
 	protected validateMeta(
@@ -1030,13 +1017,13 @@ export abstract class BaseValidator<
 		optionsData: {
 			required: false;
 		},
-	): z.ZodType<Language | TEmpty>;
+	): z.ZodType<Language | undefined>;
 
 	// Implementation signature
 	protected validateLanguage(
 		message = 'Invalid language',
 		optionsData?: { required?: boolean },
-	): z.ZodType<Language | TEmpty> {
+	): z.ZodType<Language | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -1082,7 +1069,7 @@ export abstract class BaseValidator<
 			requireNumber?: boolean;
 			requireSpecial?: boolean;
 		},
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validatePassword(
@@ -1100,7 +1087,7 @@ export abstract class BaseValidator<
 			requireNumber?: boolean;
 			requireSpecial?: boolean;
 		},
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const options = {
 			required: true,
 			minLength: 8,
@@ -1143,7 +1130,7 @@ export abstract class BaseValidator<
 		}
 
 		return this.preprocessOptional(baseSchema) as z.ZodType<
-			string | TEmpty
+			string | undefined
 		>;
 	}
 
@@ -1156,13 +1143,13 @@ export abstract class BaseValidator<
 	protected validateEmail(
 		message: string,
 		optionsData?: { required: false },
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validateEmail(
 		message: string = 'Invalid email address',
 		optionsData?: { required?: boolean },
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -1174,12 +1161,9 @@ export abstract class BaseValidator<
 			return this.coerceEmpty(baseSchema) as z.ZodType<string>;
 		}
 
-		// No '' -> undefined transform: the refinements above reject the empty string
-		// before it could reach one, and form values arrive as null (getFormDataAsString),
-		// which coerceEmpty already maps to the empty value.
-		const optionalSchema = baseSchema.optional();
-
-		return this.coerceEmpty(optionalSchema) as z.ZodType<string | TEmpty>;
+		return this.preprocessOptional(baseSchema) as z.ZodType<
+			string | undefined
+		>;
 	}
 
 	// Overload signatures
@@ -1191,7 +1175,7 @@ export abstract class BaseValidator<
 	protected validateIBAN(
 		message: string,
 		optionsData?: { required: false },
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validateIBAN(
@@ -1199,7 +1183,7 @@ export abstract class BaseValidator<
 		optionsData?: {
 			required?: boolean;
 		},
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -1214,12 +1198,9 @@ export abstract class BaseValidator<
 			return this.coerceEmpty(baseSchema) as z.ZodType<string>;
 		}
 
-		// No '' -> undefined transform: the refinements above reject the empty string
-		// before it could reach one, and form values arrive as null (getFormDataAsString),
-		// which coerceEmpty already maps to the empty value.
-		const optionalSchema = baseSchema.optional();
-
-		return this.coerceEmpty(optionalSchema) as z.ZodType<string | TEmpty>;
+		return this.preprocessOptional(baseSchema) as z.ZodType<
+			string | undefined
+		>;
 	}
 
 	// Overload signatures
@@ -1231,7 +1212,7 @@ export abstract class BaseValidator<
 	protected validatePersonalIdentificationNumber(
 		message: string,
 		optionsData?: { required: false },
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validatePersonalIdentificationNumber(
@@ -1239,7 +1220,7 @@ export abstract class BaseValidator<
 		optionsData?: {
 			required?: boolean;
 		},
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -1254,12 +1235,9 @@ export abstract class BaseValidator<
 			return this.coerceEmpty(baseSchema) as z.ZodType<string>;
 		}
 
-		// No '' -> undefined transform: the refinements above reject the empty string
-		// before it could reach one, and form values arrive as null (getFormDataAsString),
-		// which coerceEmpty already maps to the empty value.
-		const optionalSchema = baseSchema.optional();
-
-		return this.coerceEmpty(optionalSchema) as z.ZodType<string | TEmpty>;
+		return this.preprocessOptional(baseSchema) as z.ZodType<
+			string | undefined
+		>;
 	}
 
 	// Overload signatures
@@ -1271,7 +1249,7 @@ export abstract class BaseValidator<
 	protected validatePostalCode(
 		message: string,
 		optionsData?: { required: false },
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validatePostalCode(
@@ -1279,7 +1257,7 @@ export abstract class BaseValidator<
 		optionsData?: {
 			required?: boolean;
 		},
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -1294,12 +1272,9 @@ export abstract class BaseValidator<
 			return this.coerceEmpty(baseSchema) as z.ZodType<string>;
 		}
 
-		// No '' -> undefined transform: the refinements above reject the empty string
-		// before it could reach one, and form values arrive as null (getFormDataAsString),
-		// which coerceEmpty already maps to the empty value.
-		const optionalSchema = baseSchema.optional();
-
-		return this.coerceEmpty(optionalSchema) as z.ZodType<string | TEmpty>;
+		return this.preprocessOptional(baseSchema) as z.ZodType<
+			string | undefined
+		>;
 	}
 
 	// Overload signatures
@@ -1311,7 +1286,7 @@ export abstract class BaseValidator<
 	protected validatePhone(
 		message: string,
 		optionsData?: { required: false },
-	): z.ZodType<string | TEmpty>;
+	): z.ZodType<string | undefined>;
 
 	// Implementation signature
 	protected validatePhone(
@@ -1319,7 +1294,7 @@ export abstract class BaseValidator<
 		optionsData?: {
 			required?: boolean;
 		},
-	): z.ZodType<string | TEmpty> {
+	): z.ZodType<string | undefined> {
 		const options = {
 			required: true,
 			...optionsData,
@@ -1334,11 +1309,8 @@ export abstract class BaseValidator<
 			return this.coerceEmpty(baseSchema) as z.ZodType<string>;
 		}
 
-		// No '' -> undefined transform: the refinements above reject the empty string
-		// before it could reach one, and form values arrive as null (getFormDataAsString),
-		// which coerceEmpty already maps to the empty value.
-		const optionalSchema = baseSchema.optional();
-
-		return this.coerceEmpty(optionalSchema) as z.ZodType<string | TEmpty>;
+		return this.preprocessOptional(baseSchema) as z.ZodType<
+			string | undefined
+		>;
 	}
 }

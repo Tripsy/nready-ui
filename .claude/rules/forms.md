@@ -81,6 +81,9 @@ class CashFlowValidator extends BaseValidator<typeof validatorMessages> {
 - Use the typed field helpers (`validateEnum`, `validateNumber`, `validateString`, `validateId`, ...) instead
   of raw `z.string()` / `z.number()` - they encode the project's required/optional and format conventions
   consistently.
+- A blank optional field is `undefined` in the parsed output, never `null`, although form values hold
+  `null`. A `refine` / `superRefine` on a `validate*` field with `required: false` has to let `undefined`
+  through; checking `null` alone makes the field required, and TypeScript does not flag that comparison.
 - Cross-field rules go in `.superRefine()`, added via `ctx.addIssue({ path, message, code: 'custom' })`, not
   as a separate manual check after `safeParse`.
 - Name the schema property after the form action it validates (`manage`, or `create`/`update` if they

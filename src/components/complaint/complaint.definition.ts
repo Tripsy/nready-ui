@@ -174,6 +174,9 @@ class ComplaintValidator extends BaseValidator<typeof validatorMessages> {
 	});
 }
 
+/** What the schema produces: a description left blank is `undefined` here, not the form's `null`. */
+export type ComplaintValidatedValues = z.output<ComplaintValidator['report']>;
+
 export async function validateFormComplaint(values: ComplaintFormValuesType) {
 	const translations = await translateBatch(
 		validatorMessages,

@@ -369,6 +369,12 @@ class CommentValidator extends BaseValidator<typeof validatorMessages> {
 	});
 }
 
+/** What validation hands on: a website left blank is `undefined` here, not the form's `null`. */
+export type CommentValidatedValues = Extract<
+	Awaited<ReturnType<typeof validateFormComment>>,
+	{ success: true }
+>['data'];
+
 export async function validateFormComment(values: CommentFormValuesType) {
 	const translations = await translateBatch(
 		validatorMessages,

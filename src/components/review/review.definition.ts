@@ -161,7 +161,7 @@ export function buildReviewState(
  * was given, and a zero would both drag it down and fail the backend's range check.
  */
 export function reviewRatingFromValues(
-	values: ReviewFormValuesType,
+	values: ReviewValidatedValues,
 ): ReviewRating {
 	const rating: ReviewRating = {};
 
@@ -244,6 +244,9 @@ class ReviewValidator extends BaseValidator<typeof validatorMessages> {
 			},
 		);
 }
+
+/** What the schema produces: a dimension left blank is `undefined` here, not the form's `null`. */
+export type ReviewValidatedValues = z.output<ReviewValidator['manage']>;
 
 export async function validateFormReview(values: ReviewFormValuesType) {
 	const translations = await translateBatch(

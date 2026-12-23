@@ -1,6 +1,6 @@
 import {
-	type CommentFormValuesType,
 	type CommentStateType,
+	type CommentValidatedValues,
 	getCommentFormValues,
 	validateFormComment,
 } from '@/components/comment/comment.definition';
@@ -15,11 +15,11 @@ import type { EntityId } from '@/types/entity-id.type';
  * reader - the backend ignores them anyway, and sending them would be claiming an identity the
  * session already settles.
  */
-async function createCommentOperation(values: CommentFormValuesType) {
+async function createCommentOperation(values: CommentValidatedValues) {
 	return requestCreateComment({
 		entity_type: values.entity_type as CommentEntityType,
 		entity_id: values.entity_id as EntityId,
-		content: values.content as string,
+		content: values.content,
 		...(values.parent_id ? { parent_id: values.parent_id } : {}),
 		...(values.requires_guest
 			? {
