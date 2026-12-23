@@ -49,6 +49,7 @@ import {
 	orderUpdate,
 	uploadImageFile,
 } from '@/services/image.service';
+import { useModalStore } from '@/stores/window.store';
 import type { Language } from '@/types/common.type';
 import type { EntityId } from '@/types/entity-id.type';
 import {
@@ -258,23 +259,29 @@ function isFieldRequired(
 	return attributeFields[field] === 'required';
 }
 
-function buildContentsPayload(
-	entry: ImageEntry,
-	attributeFields: AttributeFieldsConfig,
-) {
-	const configuredFields = getConfiguredFields(attributeFields);
+/**
+ * The `contents` rows to save. The backend overwrites both columns of every row it is sent, so a
+ * row carries every field, the ones this manager does not show included - leaving one out would
+ * clear it.
+ *
+ * A stored image sends its rows even when blank, which is how a text is cleared. A new one sends
+ * what was filled in, or a blank row in the default language: the backend refuses an image with
+ * no row at all.
+ */
+function buildContentsPayload(entry: ImageEntry) {
+	const rows = Object.entries(entry.contents).map(([language, c]) => ({
+		language,
+		title: c?.title?.trim() || null,
+		description: c?.description?.trim() || null,
+	}));
 
-	return Object.entries(entry.contents)
-		.filter(([, c]) => configuredFields.some((field) => c?.[field]?.trim()))
-		.map(([language, c]) => {
-			const payload: Record<string, string | null> = { language };
+	const kept = entry.id
+		? rows
+		: rows.filter((row) => row.title || row.description);
 
-			for (const field of configuredFields) {
-				payload[field] = c?.[field]?.trim() || null;
-			}
-
-			return payload;
-		});
+	return kept.length > 0
+		? kept
+		: [{ language: DEFAULT_LANGUAGE, title: null, description: null }];
 }
 
 function withUpdatedOrder(entries: ImageEntry[]): ImageEntry[] {
@@ -698,6 +705,7 @@ export function ManagerImages({
 	permissions,
 	attributeFields = {},
 	attributeLanguages,
+	windowUid,
 }: {
 	section: ImageSection;
 	entity_id: EntityId;
@@ -707,9 +715,12 @@ export function ManagerImages({
 	};
 	attributeFields?: AttributeFieldsConfig;
 	attributeLanguages?: Language[];
+	/** The window the manager is open in, closed once everything is saved. */
+	windowUid: string;
 }) {
 	const [mode, setMode] = useState<ManagerMode>('view');
 	const { showToast } = useToast();
+	const { close } = useModalStore();
 	const languages = attributeLanguages ?? [DEFAULT_LANGUAGE];
 
 	const { translations } = useTranslation(TRANSLATION_KEYS);
@@ -794,12 +805,23 @@ export function ManagerImages({
 
 				const merged = prev
 					.map((e) => {
-						if (e.situation === 'error') {
+						// A staged image is only here - `handleSave` drops the ones it stored, so
+						// one still staged was not saved and stays to be retried
+						if (['error', 'staged'].includes(e.situation)) {
 							return e;
 						}
 
-						if (e.id && freshById.has(e.id)) {
-							return freshById.get(e.id);
+						const fresh = e.id ? freshById.get(e.id) : undefined;
+
+						if (fresh) {
+							// Text not saved yet survives a refresh of the rest of the row
+							return e.situation === 'existing_dirty'
+								? {
+										...fresh,
+										situation: e.situation,
+										contents: e.contents,
+									}
+								: fresh;
 						}
 
 						return null;
@@ -820,6 +842,8 @@ export function ManagerImages({
 
 	/**
 	 * Triggers save for `staged` (eg: createEntry) and `existing_dirty` (eg: updateEntry) via button click && save image sort_order
+	 *
+	 * Closes the window when everything was saved; any failure keeps it open, on its error
 	 */
 	async function handleSave() {
 		setSaving(true);
@@ -896,20 +920,44 @@ export function ManagerImages({
 		}
 
 		const anySucceeded = results.some((r) => r.status === 'fulfilled');
+		// Covers the order update too, which has no card of its own to carry an error
+		const allSucceeded = results.every((r) => r.status === 'fulfilled');
 
 		// Invalidate even on partial success - some entries may have saved correctly
 		if (anySucceeded) {
+			const savedKeys = new Set(
+				toSave
+					.filter((_, i) => results[i].status === 'fulfilled')
+					.map((e) => e.key),
+			);
+
+			// What was saved is taken from the backend again; what failed keeps its state
+			setGallery((prev) =>
+				prev
+					.filter(
+						(e) =>
+							e.situation !== 'staged' || !savedKeys.has(e.key),
+					)
+					.map((e) =>
+						savedKeys.has(e.key)
+							? { ...e, situation: 'existing' as const }
+							: e,
+					),
+			);
+
 			await invalidateImages();
 		}
 
 		setSaving(false);
 
-		if (anySucceeded) {
+		if (allSucceeded) {
 			showToast({
 				severity: 'success',
 				summary: translations['app.success.title'],
 				detail: translations['image.success.save'],
 			});
+
+			close(windowUid);
 		} else {
 			showToast({
 				severity: 'error',
@@ -1210,7 +1258,7 @@ export function ManagerImages({
 					path,
 					properties,
 					sort_order: entry.sort_order,
-					contents: buildContentsPayload(entry, attributeFields),
+					contents: buildContentsPayload(entry),
 				},
 				section,
 				entity_id,
@@ -1239,7 +1287,7 @@ export function ManagerImages({
 		await requestUpdate(
 			'image',
 			{
-				contents: buildContentsPayload(entry, attributeFields),
+				contents: buildContentsPayload(entry),
 			},
 			entry.id,
 		);
@@ -1276,7 +1324,10 @@ export function ManagerImages({
 
 				{/* Save button */}
 				{mode === 'view' && permissions.edit && (
-					<section aria-labelledby="update-button-zone">
+					<section
+						aria-labelledby="update-button-zone"
+						className="ml-auto"
+					>
 						<Button
 							variant="outline"
 							hover="success"

@@ -29,7 +29,6 @@ const LANGUAGES = Object.values(LanguageEnum);
  * would break that pairing on every other storefront language.
  */
 const ATTRIBUTE_FIELDS = {
-	title: 'required' as const,
 	description: 'optional' as const,
 };
 
@@ -61,7 +60,13 @@ type ImageTarget = {
  * this lives behind a window action on a saved row rather than inside the form. The rail simply
  * lists what the backend has.
  */
-export function ManagerImagesProduct({ entries }: { entries: ProductModel[] }) {
+export function ManagerImagesProduct({
+	uid,
+	entries,
+}: {
+	uid: string;
+	entries: ProductModel[];
+}) {
 	const { auth } = useAuth();
 	const { translations } = useTranslation(TRANSLATION_KEYS);
 
@@ -185,6 +190,7 @@ export function ManagerImagesProduct({ entries }: { entries: ProductModel[] }) {
 				permissions={permissions}
 				attributeFields={ATTRIBUTE_FIELDS}
 				attributeLanguages={LANGUAGES}
+				windowUid={uid}
 			/>
 		</div>
 	);
