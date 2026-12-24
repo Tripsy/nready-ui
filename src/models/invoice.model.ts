@@ -131,6 +131,13 @@ export type SellerDetails = PartyDetails & {
 	company_vat_number?: string | null;
 };
 
+/** An option a line was sold with. Part of `unit_price`, never on top of it. */
+export type InvoiceLineOptionModel = {
+	label: string;
+	/** Net, per unit; null when the line's price cannot be broken down. */
+	price_delta: number | null;
+};
+
 export type InvoiceLineModel<D = Date | string> = {
 	id: EntityId;
 	invoice_id: EntityId;
@@ -164,6 +171,7 @@ export type InvoiceLineModel<D = Date | string> = {
 	variant_id: EntityId | null;
 
 	label: string;
+	options?: InvoiceLineOptionModel[] | null;
 
 	/*
 	 * Real numbers on the wire, not the strings Postgres hands out for `numeric` - the API's
@@ -367,6 +375,7 @@ export type InvoiceDocumentModel = {
 		kind: InvoiceLineKind;
 		is_value_reversal: boolean;
 		label: string;
+		options?: InvoiceLineOptionModel[] | null;
 		quantity: number;
 		unit_price: number; // excluding VAT
 		vat_rate: number;

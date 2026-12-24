@@ -42,6 +42,7 @@ export const INVOICE_DOCUMENT_TRANSLATION_KEYS = [
 	'invoice.document.col_vat',
 	'invoice.document.col_total',
 	'invoice.document.line_discount',
+	'invoice.document.line_option',
 	'invoice.document.total_discount',
 	'invoice.document.total_net',
 	'invoice.document.total_vat',

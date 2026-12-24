@@ -12,6 +12,7 @@ import Routes from '@/config/routes.setup';
 import { Configuration } from '@/config/settings.config';
 import { formatDate } from '@/helpers/date.helper';
 import { DisplayAmount, DisplayStatus } from '@/helpers/display.helper';
+import { displayLineOption } from '@/helpers/invoice-line.helper';
 import {
 	enumTranslationKeys,
 	replaceVars,
@@ -78,6 +79,7 @@ const TRANSLATION_KEYS = [
 	'invoice.field.amount_allocated',
 	'invoice.text.not_registered',
 	'invoice.text.overdue_since',
+	'invoice.document.line_option',
 	...enumTranslationKeys('invoice.enum.line_kind', InvoiceLineKindEnum),
 	...enumTranslationKeys('invoice.enum.scope', InvoiceScopeEnum),
 ] as const;
@@ -134,7 +136,20 @@ function ViewInvoiceLines({
 									line.kind,
 								)}
 							</td>
-							<td className="py-2 px-3">{line.label}</td>
+							<td className="py-2 px-3">
+								{line.label}
+								{line.options?.map((option) => (
+									<span
+										key={option.label}
+										className="block text-muted"
+									>
+										{displayLineOption(
+											option,
+											translations,
+										)}
+									</span>
+								))}
+							</td>
 							<td className="py-2 px-3">{line.quantity}</td>
 							<td className="py-2 px-3">
 								<DisplayAmount

@@ -173,6 +173,7 @@
 		"col_vat": "VAT",
 		"col_total": "Total",
 		"line_discount": "Discount -{{amount}}",
+		"line_option": "Includes: {{option}}",
 		"total_discount": "Discounts included",
 		"total_net": "Total excl. VAT",
 		"total_vat": "VAT",

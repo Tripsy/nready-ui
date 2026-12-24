@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { getLanguageClient } from '@/config/translate.setup';
 import { ApiError } from '@/exceptions/api.error';
 import { formatDate } from '@/helpers/date.helper';
+import { displayLineOption } from '@/helpers/invoice-line.helper';
 import { replaceVars } from '@/helpers/string.helper';
 import {
 	type BillingDetails,
@@ -475,6 +476,17 @@ function Sheet({
 							</td>
 							<td className="px-2 py-2">
 								{line.label}
+								{line.options?.map((option) => (
+									<span
+										key={option.label}
+										className="block text-neutral-500"
+									>
+										{displayLineOption(
+											option,
+											translations,
+										)}
+									</span>
+								))}
 								{line.discount_reduction > 0 && (
 									<span className="block text-neutral-500">
 										{replaceVars(
