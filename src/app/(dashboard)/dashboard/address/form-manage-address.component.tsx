@@ -120,7 +120,7 @@ export function FormManageAddress() {
 				fieldName="city"
 				fieldValue={formValues.city ?? ''}
 				className="pl-8"
-				isRequired={false}
+				isRequired={true}
 				disabled={pending}
 				error={errors.city}
 				onInputChange={(value) => {

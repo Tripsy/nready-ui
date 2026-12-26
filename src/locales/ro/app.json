@@ -71,7 +71,8 @@
 		"placeholder_name": "ex.: Ion Popescu",
 		"placeholder_email": "ex.: exemplu@domeniu.ro",
 		"placeholder_password": "Parolă",
-		"placeholder_search": "Caută…"
+		"placeholder_search": "Caută…",
+		"placeholder_select": "Selectează…"
 	},
 	"window": {
 		"close_all_confirm": "Închizi toate ferestrele deschise?",

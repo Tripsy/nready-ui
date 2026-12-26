@@ -359,6 +359,12 @@ Routes.group('dashboard')
 	.add('order-return', '/dashboard/order-return', {
 		permissionEntity: 'order-return',
 	})
+	.add('subscription', '/dashboard/subscription', {
+		permissionEntity: 'subscription',
+	})
+	.add('subscription-plan', '/dashboard/subscription-plan', {
+		permissionEntity: 'subscription',
+	})
 	.add('term', '/dashboard/term', {
 		permissionEntity: 'term',
 	})

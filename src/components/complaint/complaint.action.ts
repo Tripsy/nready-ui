@@ -1,15 +1,12 @@
 import {
-	type ComplaintFormValuesType,
 	type ComplaintStateType,
+	type ComplaintValidatedValues,
 	getComplaintFormValues,
 	validateFormComplaint,
 } from '@/components/complaint/complaint.definition';
 import { translate } from '@/config/translate.setup';
 import { processForm } from '@/helpers/form-process.helper';
-import type {
-	ComplaintEntityType,
-	ComplaintReason,
-} from '@/models/complaint.model';
+import type { ComplaintEntityType } from '@/models/complaint.model';
 import {
 	requestCreateComplaint,
 	requestUpdateComplaint,
@@ -25,10 +22,10 @@ import type { EntityId } from '@/types/entity-id.type';
  * leaves what it does not receive untouched, so a reader amending their report keeps the text they
  * wrote unless they replace it.
  */
-async function reportComplaintOperation(values: ComplaintFormValuesType) {
+async function reportComplaintOperation(values: ComplaintValidatedValues) {
 	const entityType = values.entity_type as ComplaintEntityType;
 	const entityId = values.entity_id as EntityId;
-	const reason = values.reason as ComplaintReason;
+	const reason = values.reason;
 	const description = values.description || undefined;
 
 	if (values.has_own) {

@@ -183,6 +183,7 @@ export function WindowForm<
 		<WindowFormProvider
 			value={{
 				formOperation: windowConfig.action,
+				entryId,
 				formValues,
 				errors: formErrors,
 				handleChange,

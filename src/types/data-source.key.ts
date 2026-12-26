@@ -31,6 +31,10 @@ import type { RatingModel } from '@/models/rating.model';
 import type { ReviewModel } from '@/models/review.model';
 import type { ShippingModel } from '@/models/shipping.model';
 import type { StockAdjustmentModel } from '@/models/stock-adjustment.model';
+import type {
+	SubscriptionModel,
+	SubscriptionPlanModel,
+} from '@/models/subscription.model';
 import type { TemplateModel } from '@/models/template.model';
 import type { TermModel } from '@/models/term.model';
 import type { UserModel } from '@/models/user.model';
@@ -85,6 +89,13 @@ export type DatasourceModels = {
 	shipping: ShippingModel;
 	// A return authorization - the request and the decision; the goods travel on a `return` shipping
 	'order-return': OrderReturnModel;
+	// One per order line bought under a plan; renewed by the backend's cron, paused or canceled here
+	subscription: SubscriptionModel;
+	/*
+	 * The terms a variant is sold under as a subscription. Gated on `subscription` like the
+	 * backend policy - plans have no permission of their own.
+	 */
+	'subscription-plan': SubscriptionPlanModel;
 	permission: PermissionModel;
 	place: PlaceModel;
 	product: ProductModel;

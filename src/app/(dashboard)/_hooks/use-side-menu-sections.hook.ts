@@ -52,6 +52,8 @@ const TRANSLATION_KEYS = [
 	'dashboard.labels.stock-adjustment',
 	'dashboard.labels.shipping',
 	'dashboard.labels.order-return',
+	'dashboard.labels.subscription',
+	'dashboard.labels.subscription-plan',
 
 	'dashboard.labels.reports',
 	'dashboard.labels.low-stock',
@@ -238,6 +240,23 @@ export function useSideMenuSections(): {
 						text: translations['dashboard.labels.order-return'],
 						icon: Icons.OrderReturn,
 						permission: hasPermission(auth, 'order-return'),
+					},
+					{
+						page: 'subscription',
+						href: Routes.get('subscription'),
+						text: translations['dashboard.labels.subscription'],
+						icon: Icons.Subscription,
+						permission: hasPermission(auth, 'subscription'),
+					},
+					{
+						page: 'subscription-plan',
+						href: Routes.get('subscription-plan'),
+						text: translations[
+							'dashboard.labels.subscription-plan'
+						],
+						icon: Icons.SubscriptionPlan,
+						// Gated on `subscription`, like the backend's plan policy
+						permission: hasPermission(auth, 'subscription'),
 					},
 				],
 			},

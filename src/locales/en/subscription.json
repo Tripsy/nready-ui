@@ -1,0 +1,167 @@
+{
+	"meta": {
+		"title": "Subscriptions - Dashboard | {{app_name}}"
+	},
+	"validation": {
+		"invalid_order_id": "Choose the order the subscription was bought on",
+		"invalid_order_line_id": "Choose the order line to subscribe",
+		"invalid_start_at": "Invalid start date",
+		"invalid_price": "The price must be 0 or more, with at most 2 decimals",
+		"invalid_vat_rate": "The VAT rate must be from 0 to 100, with at most 2 decimals",
+		"invalid_quantity": "The quantity must be more than 0, with at most 2 decimals",
+		"invalid_grace_period": "The grace period must be a whole number of days from 0 to {{max}}",
+		"invalid_retry_count": "Retries must be a whole number from 0 to {{max}}",
+		"invalid_retry_interval": "The days between retries must be a whole number from 1 to {{max}}",
+		"invalid_auto_renew": "Invalid value",
+		"invalid_notes": "The notes are too long"
+	},
+	"error": {
+		"cannot_update_status": "This subscription has ended - nothing is left to change"
+	},
+	"status": {
+		"active": "Active",
+		"paused": "Paused",
+		"canceled": "Canceled",
+		"expired": "Expired",
+		"success": "Paid",
+		"failed": "Unpaid",
+		"deleted": "Deleted"
+	},
+	"action": {
+		"create": {
+			"title": "Start a subscription",
+			"label": "Add",
+			"success": "Subscription created successfully"
+		},
+		"update": {
+			"title": "Update subscription - {{entry}}",
+			"label": "Update",
+			"success": "Subscription updated successfully"
+		},
+		"delete": {
+			"title": "Delete subscription - {{entry}}",
+			"label": "Delete",
+			"success": "Subscription deleted successfully",
+			"confirm": "Are you sure you want to delete this subscription?"
+		},
+		"restore": {
+			"title": "Restore subscription - {{entry}}",
+			"label": "Restore",
+			"success": "Subscription restored successfully",
+			"confirm": "Restore this subscription? Refused if its order line has had another subscription since."
+		},
+		"view": {
+			"title": "Subscription - {{entry}}",
+			"label": "View details"
+		},
+		"statusTransition": {
+			"title": "Pause, resume or cancel - {{entry}}",
+			"label": "Change status",
+			"success": "Subscription status updated successfully",
+			"success_ending": "Subscription will end with its current period"
+		},
+		"guide": {
+			"title": "How subscriptions work",
+			"label": "Usage guide"
+		}
+	},
+	"help": {
+		"intro": "A subscription bills one order line again every period. It is started when an order holding a variant with a subscription plan is confirmed, and renewed by the system as each period ends.",
+		"step_1_title": "How one starts",
+		"step_1_body": "Confirming an order starts a subscription for each line whose variant has an active plan. The price (before any discount), VAT, quantity and every renewal setting are copied when it starts, so later edits to the product or the plan do not reach it. Add starts one by hand from a line of a confirmed or completed order; the variant still needs a plan.",
+		"step_2_title": "Renewals",
+		"step_2_body": "As a period ends, a renewal invoice is raised and issued for the next one, and the client's unallocated payments are applied to it. Once it is paid, the period moves forward. While it is unpaid it is checked again at the retry interval, then waited for through the grace period; the subscription expires only when both have run out. Every attempt is listed in the subscription's details.",
+		"step_3_title": "Pause, resume, cancel",
+		"step_3_body": "Pausing stops renewals until it is resumed. Canceling lets the paid period run out by default - the subscription stays active and ends with its period - or ends it now. It ends at once anyway when it is paused, its period is over, or a renewal is being collected.",
+		"step_4_title": "Corrections",
+		"step_4_body": "Update corrects the copied terms - what the next renewal bills - and the renewal settings. Unticking auto-renew has the same effect as canceling at the end of the period. Once a subscription has ended only its notes change, and only then can it be deleted.",
+		"note": "Search takes the subscription number or the full reference, e.g. S-7. Access to subscriber-only articles follows the status: active grants it, through the retries and the grace period too.",
+		"tab_info": "Info",
+		"tab_api": "API docs"
+	},
+	"field": {
+		"search": "Subscription number",
+		"id": "ID",
+		"reference": "Subscription",
+		"order": "Order",
+		"order_line": "Order line",
+		"variant": "Variant",
+		"user_id": "Account",
+		"status": "Status",
+		"price": "Price (excl. VAT)",
+		"vat_rate": "VAT %",
+		"quantity": "Quantity",
+		"interval": "Renews",
+		"start_at": "Start date",
+		"current_period_start": "Period start",
+		"current_period_end": "Period end",
+		"next_billing_at": "Next renewal",
+		"canceled_at": "Canceled at",
+		"ended_at": "Ended at",
+		"auto_renew": "Renew automatically",
+		"renewal_invoice_id": "Renewal invoice",
+		"retry_attempts": "Failed attempts",
+		"retry_count": "Retries",
+		"retry_interval": "Days between retries",
+		"grace_period": "Grace period (days)",
+		"notes": "Internal notes",
+		"attempt": "Attempt",
+		"period_end": "For the period ending",
+		"recorded_at": "Recorded at",
+		"invoice": "Invoice",
+		"fail_reason": "Reason",
+		"created_at": "Created At",
+		"updated_at": "Updated At",
+		"deleted_at": "Deleted At"
+	},
+	"section": {
+		"info": "Info",
+		"terms": "Terms",
+		"period": "Period",
+		"renewal": "Renewal",
+		"evidence": "Renewal attempts",
+		"timestamps": "Timestamps"
+	},
+	"enum": {
+		"interval_unit": {
+			"day": "day(s)",
+			"week": "week(s)",
+			"month": "month(s)",
+			"year": "year(s)"
+		}
+	},
+	"text": {
+		"every": "Every {{count}} {{unit}}",
+		"days_value": "{{days}} days",
+		"attempts_value": "{{attempts}} of {{count}} retries",
+		"ends_with_period": "Ends with the period",
+		"no_account": "No account",
+		"no_renewal": "None open",
+		"loading_evidence": "Loading the renewal attempts...",
+		"no_evidence": "No renewal attempt yet.",
+		"yes": "Yes",
+		"no": "No",
+		"renewing": "Renewing",
+		"not_renewing": "Not renewing",
+		"create_hint": "Starts a subscription from a line of a confirmed or completed order. The variant needs a subscription plan, and the line no subscription yet.",
+		"pick_order_first": "Pick the order first - its lines are offered here.",
+		"loading_lines": "Loading the order's lines...",
+		"no_lines": "This order has no line that can be subscribed.",
+		"placeholder_start_at": "Today",
+		"placeholder_notes": "Never shown to the client",
+		"price_hint": "These are the terms copied when the subscription started - the next renewal bills them.",
+		"counts_hint": "0 - {{max}}",
+		"ended_locked": "This subscription has ended - only the notes can still change.",
+		"auto_renew_hint": "Unticked, the subscription ends with its current period.",
+		"change_status_to": "What should happen to this subscription:",
+		"already_ending": "Set to end with its current period",
+		"move_pause": "Pause",
+		"move_resume": "Resume",
+		"move_cancel_at_period_end": "Cancel at period end",
+		"move_cancel_now": "Cancel now",
+		"pause_effect": "Stops renewals until it is resumed. A renewal being collected is picked up again on resume.",
+		"resume_effect": "Renewals start again. If the period ran out while paused, a new one is billed straight away.",
+		"cancel_at_period_end_effect": "The paid period runs out and nothing renews it. Ends now instead if a renewal is being collected.",
+		"cancel_now_effect": "Ends the subscription immediately. Nothing more is billed."
+	}
+}

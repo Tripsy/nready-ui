@@ -98,7 +98,7 @@ const OPTION_SORT_STEP = 10;
  * three cells out side by side - the opposite of the stack the narrow width needs.
  */
 const ATTRIBUTE_GRID =
-	'form-section grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]';
+	'form-section grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]';
 
 const ATTRIBUTE_ROW = 'grid grid-cols-subgrid col-span-full gap-x-4 gap-y-1';
 

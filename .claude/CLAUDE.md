@@ -86,13 +86,14 @@ pnpm run build    # Production build
 pnpm run start    # Start production server (port 80)
 pnpm run biome    # Biome check --write (lint + format + circular dependencies)
 pnpm run clean    # Delete .next - Turbopack's dev cache grows until the container OOMs
+pnpm run locales:check   # Fail on any translation key missing from a language in src/locales/
 ```
 
-**Start the dev server through `/dev-stack`**, not `docker exec -it … pnpm run dev` - it drives
-this container and `nready-api.test` together, launches both detached, waits on their health
-endpoints and writes `logs/dev.log` (gitignored). The driver is
-`../nready-api/.claude/scripts/dev-stack.sh`; `/dev-stack doctor ui` reports the OOM flag and
-memory headroom behind the cache growth noted above.
+**Start the dev server through `/dev-stack`**, not `docker exec -it … pnpm run dev` - it drives this
+container and `nready-api.test` together, launches both detached, waits on their health endpoints
+and writes `logs/dev.log` (gitignored). A user-level skill, its settings in the `devStack` block in
+the gitignored `.claude/settings.local.json`; `/dev-stack doctor ui` reports the OOM flag and memory
+headroom behind the cache growth noted above.
 
 **`next build` rewrites `next-env.d.ts`** to reference `./.next/types/routes.d.ts`, where the
 dev server writes `./.next/dev/types/routes.d.ts`. It therefore shows up as a modified file

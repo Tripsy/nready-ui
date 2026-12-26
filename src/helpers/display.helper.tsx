@@ -27,6 +27,16 @@ export const statusList: Record<
 		variant: 'warning',
 		icon: Icons.Status.Pending,
 	},
+	// A subscription on hold - nothing renews it until it is resumed
+	paused: {
+		variant: 'warning',
+		icon: Icons.Status.Paused,
+	},
+	// A renewal attempt that collected the payment
+	success: {
+		variant: 'success',
+		icon: Icons.Status.Success,
+	},
 	// A return asked for and not decided on yet
 	requested: {
 		variant: 'warning',

@@ -8,6 +8,6 @@ const DOCS_TABS = [
 
 export function UsageGuidePlace() {
 	return (
-		<UsageGuide entity="place" stepCount={5} docsTabs={[...DOCS_TABS]} />
+		<UsageGuide entity="place" stepCount={6} docsTabs={[...DOCS_TABS]} />
 	);
 }

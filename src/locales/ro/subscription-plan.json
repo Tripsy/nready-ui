@@ -1,0 +1,113 @@
+{
+	"meta": {
+		"title": "Planuri de abonament - Dashboard | {{app_name}}"
+	},
+	"validation": {
+		"invalid_variant_id": "Alege varianta de produs pentru care este planul",
+		"invalid_interval_unit": "Alege cât de des se reînnoiește",
+		"invalid_interval_count": "Intervalul trebuie să fie un număr întreg de la 1 la {{max}}",
+		"invalid_grace_period": "Perioada de grație trebuie să fie un număr întreg de zile de la 0 la {{max}}",
+		"invalid_retry_count": "Reîncercările trebuie să fie un număr întreg de la 0 la {{max}}",
+		"invalid_retry_interval": "Zilele dintre reîncercări trebuie să fie un număr întreg de la 1 la {{max}}"
+	},
+	"status": {
+		"draft": "Ciornă",
+		"active": "Activ",
+		"inactive": "Inactiv",
+		"deleted": "Șters"
+	},
+	"action": {
+		"create": {
+			"title": "Adaugă plan de abonament",
+			"label": "Adaugă",
+			"success": "Planul de abonament a fost creat"
+		},
+		"update": {
+			"title": "Actualizează planul de abonament - {{entry}}",
+			"label": "Actualizează",
+			"success": "Planul de abonament a fost actualizat"
+		},
+		"delete": {
+			"title": "Șterge planul de abonament - {{entry}}",
+			"label": "Șterge",
+			"success": "Planul de abonament a fost șters",
+			"confirm": "Ștergi acest plan? Comenzile confirmate nu mai pornesc abonamente pentru variantă; abonamentele deja active nu sunt afectate."
+		},
+		"restore": {
+			"title": "Restaurează planul de abonament - {{entry}}",
+			"label": "Restaurează",
+			"success": "Planul de abonament a fost restaurat",
+			"confirm": "Restaurezi acest plan? Este refuzat dacă varianta a primit între timp alt plan."
+		},
+		"enable": {
+			"title": "Activează planul de abonament - {{entry}}",
+			"label": "Activează",
+			"success": "Planul de abonament a fost marcat ca activ",
+			"confirm": "Activezi acest plan? Comenzile confirmate care conțin varianta vor porni un abonament."
+		},
+		"disable": {
+			"title": "Dezactivează planul de abonament - {{entry}}",
+			"label": "Dezactivează",
+			"success": "Planul de abonament a fost marcat ca inactiv",
+			"confirm": "Dezactivezi acest plan? Comenzile confirmate nu mai pornesc abonamente pentru variantă; cele în curs continuă să se reînnoiască."
+		},
+		"view": {
+			"title": "Plan de abonament - {{entry}}",
+			"label": "Vezi detalii"
+		},
+		"guide": {
+			"title": "Cum funcționează planurile de abonament",
+			"label": "Ghid de utilizare"
+		}
+	},
+	"help": {
+		"intro": "Un plan transformă o variantă de produs într-un abonament: cât de des se reînnoiește și cum este urmărită o reînnoire neplătită. Nu are preț - un abonament facturează prețul liniei de comandă pe care a fost cumpărat.",
+		"step_1_title": "Un plan pentru fiecare variantă",
+		"step_1_body": "Alege varianta și cât de des se reînnoiește - la 1 lună, la 3 luni, la 1 an. Când o comandă cu acea variantă este confirmată, pentru linie pornește automat un abonament. Varianta nu mai poate fi schimbată ulterior: abonamentele pornite pe plan îl referă.",
+		"step_2_title": "Urmărirea unei reînnoiri neplătite",
+		"step_2_body": "La sfârșitul unei perioade se emite o factură de reînnoire. Cât timp este neplătită, este verificată din nou la câteva zile (zile între reîncercări) de câte ori spune Reîncercări, apoi este așteptată pe durata perioadei de grație. Abonamentul expiră doar după ce ambele s-au epuizat.",
+		"step_3_title": "Ciorne, activare și dezactivare",
+		"step_3_body": "Un plan nou este o ciornă: nu pornește nimic până nu îl activezi. Fiecare termen este copiat pe abonament când acesta pornește, deci modificarea unui plan afectează doar abonamentele pornite ulterior. Dezactivează un plan pentru ca noile comenzi să nu mai pornească abonamente, păstrând abonamentele în curs; un abonament poate fi pornit manual dintr-un plan inactiv, niciodată dintr-o ciornă.",
+		"note": "Căutarea folosește SKU-ul variantei, de la trei caractere.",
+		"tab_info": "Info",
+		"tab_api": "Documentație API"
+	},
+	"field": {
+		"search": "SKU",
+		"id": "ID",
+		"variant": "Variantă",
+		"interval": "Se reînnoiește",
+		"interval_unit": "La fiecare",
+		"interval_count": "Interval",
+		"retries": "Reîncercări",
+		"retry_count": "Reîncercări",
+		"retry_interval": "Zile între reîncercări",
+		"grace_period": "Perioadă de grație (zile)",
+		"status": "Stare",
+		"created_at": "Creat la",
+		"updated_at": "Actualizat la",
+		"deleted_at": "Șters la"
+	},
+	"section": {
+		"terms": "Termeni",
+		"renewal": "Reînnoiri neplătite",
+		"timestamps": "Date"
+	},
+	"enum": {
+		"interval_unit": {
+			"day": "zi(le)",
+			"week": "săptămână(i)",
+			"month": "lună(i)",
+			"year": "an(i)"
+		}
+	},
+	"text": {
+		"every": "La fiecare {{count}} {{unit}}",
+		"retries_value": "{{count}} x la {{days}} zile",
+		"days_value": "{{days}} zile",
+		"placeholder_variant": "Caută după SKU",
+		"variant_locked": "Un plan rămâne la varianta sa - șterge-l și adaugă unul nou pentru a-l muta.",
+		"counts_hint": "0 - {{max}}",
+		"terms_copied": "Termenii sunt copiați pe fiecare abonament la pornire: modificarea lor aici afectează doar abonamentele pornite ulterior."
+	}
+}

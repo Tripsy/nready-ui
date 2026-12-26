@@ -6,6 +6,7 @@ import {
 } from '@/helpers/api.helper';
 import { requestFind } from '@/helpers/services.helper';
 import type {
+	ProductDeletedVariantType,
 	ProductListPageType,
 	ProductPublicModel,
 	ProductVariantStockType,
@@ -197,6 +198,21 @@ export async function findVariantsByIds(
 	});
 
 	return new Map((response?.entries ?? []).map((entry) => [entry.id, entry]));
+}
+
+/**
+ * A product's withdrawn variants (`GET /products/:id/deleted-variants`), for the variants editor
+ * to offer back. Restoring one is a save: the API restores a deleted variant whose SKU the
+ * payload names.
+ */
+export async function requestDeletedProductVariants(
+	id: EntityId,
+): Promise<ProductDeletedVariantType[]> {
+	const response = await new ApiRequest().doFetch<
+		ProductDeletedVariantType[]
+	>(`/${resolveRequestPath('product')}/${id}/deleted-variants`);
+
+	return getResponseData(response) ?? [];
 }
 
 /**

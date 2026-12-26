@@ -60,6 +60,8 @@ import shared from '@/locales/ro/shared.json';
 import shipping from '@/locales/ro/shipping.json';
 import status from '@/locales/ro/status.json';
 import stock_adjustment from '@/locales/ro/stock-adjustment.json';
+import subscription from '@/locales/ro/subscription.json';
+import subscription_plan from '@/locales/ro/subscription-plan.json';
 import template from '@/locales/ro/template.json';
 import term from '@/locales/ro/term.json';
 import user from '@/locales/ro/user.json';
@@ -119,6 +121,8 @@ const ro = {
 	'password-recover-change': password_recover_change,
 	order,
 	'order-return': order_return,
+	subscription,
+	'subscription-plan': subscription_plan,
 	shipping: shipping,
 	permission,
 	place,

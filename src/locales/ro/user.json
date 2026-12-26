@@ -3,6 +3,7 @@
 		"title": "Utilizatori - Dashboard | {{app_name}}"
 	},
 	"validation": {
+		"invalid_password_expire_at": "Introdu o dată și o oră valide",
 		"invalid_name": "Introdu un nume",
 		"invalid_email": "Introdu o adresă de email validă",
 		"invalid_password": "Setează o parolă",
@@ -86,6 +87,7 @@
 		"tab_api": "Documentație API"
 	},
 	"field": {
+		"password_expire_at": "Parola expiră pe",
 		"search": "Email / Nume",
 		"status": "Status",
 		"role": "Rol",
@@ -101,6 +103,7 @@
 		"updated_at": "Actualizat la"
 	},
 	"text": {
+		"password_expire_hint": "Opțional. După această dată parola nu mai permite autentificarea și utilizatorul trebuie să seteze una nouă; cu 3 zile înainte i se cere să o schimbe. O parolă nouă salvată fără dată o șterge.",
 		"placeholder_password_confirm": "Confirmarea parolei",
 		"entity_permissions_granted": "Toate permisiunile pentru „{{entity}}” au fost acordate",
 		"entity_permissions_revoked": "Toate permisiunile pentru „{{entity}}” au fost retrase",

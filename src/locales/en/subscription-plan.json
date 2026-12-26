@@ -1,0 +1,113 @@
+{
+	"meta": {
+		"title": "Subscription plans - Dashboard | {{app_name}}"
+	},
+	"validation": {
+		"invalid_variant_id": "Choose the product variant the plan is for",
+		"invalid_interval_unit": "Choose how often it renews",
+		"invalid_interval_count": "The interval must be a whole number from 1 to {{max}}",
+		"invalid_grace_period": "The grace period must be a whole number of days from 0 to {{max}}",
+		"invalid_retry_count": "Retries must be a whole number from 0 to {{max}}",
+		"invalid_retry_interval": "The days between retries must be a whole number from 1 to {{max}}"
+	},
+	"status": {
+		"draft": "Draft",
+		"active": "Active",
+		"inactive": "Inactive",
+		"deleted": "Deleted"
+	},
+	"action": {
+		"create": {
+			"title": "Add new subscription plan",
+			"label": "Add",
+			"success": "Subscription plan created successfully"
+		},
+		"update": {
+			"title": "Update subscription plan - {{entry}}",
+			"label": "Update",
+			"success": "Subscription plan updated successfully"
+		},
+		"delete": {
+			"title": "Delete subscription plan - {{entry}}",
+			"label": "Delete",
+			"success": "Subscription plan deleted successfully",
+			"confirm": "Delete this plan? Confirmed orders stop starting subscriptions for the variant; the subscriptions already running are not affected."
+		},
+		"restore": {
+			"title": "Restore subscription plan - {{entry}}",
+			"label": "Restore",
+			"success": "Subscription plan restored successfully",
+			"confirm": "Restore this plan? Refused if the variant has had another plan since."
+		},
+		"enable": {
+			"title": "Activate subscription plan - {{entry}}",
+			"label": "Activate",
+			"success": "Subscription plan marked as active",
+			"confirm": "Activate this plan? Confirmed orders holding the variant will start a subscription."
+		},
+		"disable": {
+			"title": "Deactivate subscription plan - {{entry}}",
+			"label": "Deactivate",
+			"success": "Subscription plan marked as inactive",
+			"confirm": "Deactivate this plan? Confirmed orders stop starting subscriptions for the variant; the running ones keep renewing."
+		},
+		"view": {
+			"title": "Subscription plan - {{entry}}",
+			"label": "View details"
+		},
+		"guide": {
+			"title": "How subscription plans work",
+			"label": "Usage guide"
+		}
+	},
+	"help": {
+		"intro": "A plan turns a product variant into a subscription: how often it renews, and how an unpaid renewal is chased. It holds no price - a subscription bills the price of the order line it was bought on.",
+		"step_1_title": "One plan per variant",
+		"step_1_body": "Pick the variant and how often it renews - every 1 month, every 3 months, every 1 year. When an order holding that variant is confirmed, a subscription starts for the line on its own. The variant cannot be changed afterwards: the subscriptions started on the plan name it.",
+		"step_2_title": "Chasing an unpaid renewal",
+		"step_2_body": "As a period ends, a renewal invoice is raised and issued. While it is unpaid it is checked again every few days (days between retries) as many times as Retries says, then waited for during the grace period. Only when both have run out does the subscription expire.",
+		"step_3_title": "Drafts, activating and deactivating",
+		"step_3_body": "A new plan is a draft: nothing starts on it until you activate it. Every term is copied onto a subscription when it starts, so editing a plan changes only the subscriptions started after. Deactivate a plan to stop new orders from starting subscriptions while keeping the running ones; a subscription can still be started by hand from an inactive plan, never from a draft.",
+		"note": "Search takes the variant's SKU, from three characters.",
+		"tab_info": "Info",
+		"tab_api": "API docs"
+	},
+	"field": {
+		"search": "SKU",
+		"id": "ID",
+		"variant": "Variant",
+		"interval": "Renews",
+		"interval_unit": "Every",
+		"interval_count": "Interval",
+		"retries": "Retries",
+		"retry_count": "Retries",
+		"retry_interval": "Days between retries",
+		"grace_period": "Grace period (days)",
+		"status": "Status",
+		"created_at": "Created At",
+		"updated_at": "Updated At",
+		"deleted_at": "Deleted At"
+	},
+	"section": {
+		"terms": "Terms",
+		"renewal": "Unpaid renewals",
+		"timestamps": "Timestamps"
+	},
+	"enum": {
+		"interval_unit": {
+			"day": "day(s)",
+			"week": "week(s)",
+			"month": "month(s)",
+			"year": "year(s)"
+		}
+	},
+	"text": {
+		"every": "Every {{count}} {{unit}}",
+		"retries_value": "{{count}} x every {{days}} days",
+		"days_value": "{{days}} days",
+		"placeholder_variant": "Search by SKU",
+		"variant_locked": "A plan stays with its variant - delete it and add a new one to move it.",
+		"counts_hint": "0 - {{max}}",
+		"terms_copied": "Terms are copied onto each subscription as it starts: changing them here affects only subscriptions started after."
+	}
+}

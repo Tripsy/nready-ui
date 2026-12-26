@@ -1,4 +1,5 @@
 import type { ZodSafeParseError, ZodSafeParseSuccess, z } from 'zod';
+import type { EntityId } from '@/types/entity-id.type';
 import type { ImagePropertiesType } from '@/types/image.type';
 import type { PageMeta } from '@/types/page-meta.type';
 
@@ -94,6 +95,11 @@ export type GetFormStateFnType<FormValues extends FormValuesType, Data> = (
 
 export type FormComponentType<FormValues extends FormValuesType> = {
 	formOperation: string;
+	/**
+	 * The entry the window edits; absent on create. For a section that reads something of the
+	 * stored entry beyond the values the form was seeded with.
+	 */
+	entryId?: EntityId;
 	formValues: FormValues;
 	errors: FormErrorsType<FormValues>;
 	handleChange: <K extends keyof FormValues>(

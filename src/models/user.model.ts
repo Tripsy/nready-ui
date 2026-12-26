@@ -32,6 +32,13 @@ export type UserModel<D = Date | string> = {
 	email: string;
 	email_verified_at: D;
 	password_updated_at: D;
+	/*
+	 * The date by which the user must set or change their password; null when nothing is asked
+	 * of them. Past it the password no longer signs in (the API answers `password_expired`);
+	 * `PasswordNotice` shows from `PASSWORD_NOTICE_WINDOW_MS` before. Set on the user form.
+	 * Optional for a backend predating the field.
+	 */
+	password_expire_at?: D | null;
 	status: UserStatus;
 	language: Language;
 	role: UserRole;

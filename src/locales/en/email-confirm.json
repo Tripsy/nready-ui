@@ -4,10 +4,13 @@
 	},
 	"message": {
 		"success": "Success! Your email has been confirmed.",
-		"failed": "Email confirmation procedure didn't complete successfully."
+		"failed": "Email confirmation procedure didn't complete successfully.",
+		"signed_in": "Your email has been confirmed and you are now signed in. Taking you to your account...",
+		"confirming": "Confirming your email..."
 	},
 	"form": {
-		"title": "Email Confirmation"
+		"title": "Email Confirmation",
+		"description": "We're confirming your email address."
 	},
 	"link": {
 		"success_prompt": "What's next? Check",

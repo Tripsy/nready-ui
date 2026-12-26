@@ -162,7 +162,13 @@ const useFieldState = ({ error }: { error?: string[] }) =>
 export type FormComponentProps<Fields, Value> = {
 	id: string;
 	labelText?: string;
-	fieldType?: 'text' | 'password' | 'email' | 'number' | 'time';
+	fieldType?:
+		| 'text'
+		| 'password'
+		| 'email'
+		| 'number'
+		| 'time'
+		| 'datetime-local';
 	fieldName: keyof Fields & string;
 	fieldValue: Value;
 	isRequired?: boolean;

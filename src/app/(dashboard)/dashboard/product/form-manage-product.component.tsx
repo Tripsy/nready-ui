@@ -257,7 +257,7 @@ export function FormManageProduct() {
 		[translations],
 	);
 
-	const { formValues, errors, handleChange, pending } =
+	const { formValues, errors, handleChange, pending, entryId } =
 		useWindowForm<ProductFormValuesType>();
 
 	const elementIds = useElementIds([
@@ -942,6 +942,7 @@ export function FormManageProduct() {
 							}
 							attributeDefinitions={variantDefinitions}
 							onDefinitionsChanged={refetchResolved}
+							productId={entryId}
 							disabled={pending}
 							errors={
 								Array.isArray(errors.variants)

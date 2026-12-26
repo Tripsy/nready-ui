@@ -8,6 +8,7 @@
 		"start": "next start -p 80",
 		"lint": "next lint",
 		"typecheck": "tsc --noEmit",
+		"locales:check": "node scripts/check-locale-keys.mjs",
 		"biome": "pnpm exec biome check --write",
 		"clean": "rm -rf .next"
 	},

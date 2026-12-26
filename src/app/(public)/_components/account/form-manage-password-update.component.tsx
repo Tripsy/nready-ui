@@ -5,6 +5,8 @@ import type { PasswordUpdateFormValuesType } from '@/app/(public)/account/passwo
 import { FormComponentPassword } from '@/components/form/form-element.component';
 import { useElementIds } from '@/hooks/use-element-ids.hook';
 import { useTranslation } from '@/hooks/use-translation.hook';
+import { hasPassword } from '@/models/account.model';
+import { useAuth } from '@/providers/auth.provider';
 import { useWindowForm } from '@/providers/window-form.provider';
 
 const TRANSLATION_KEYS = [
@@ -16,8 +18,15 @@ const TRANSLATION_KEYS = [
 	'account.field.password_confirm_placeholder',
 ] as const;
 
+/**
+ * Changes the password, or sets a first one: an account without a password (social sign-in)
+ * has no current one to prove, so the field is left out and the API takes the session as the
+ * proof.
+ */
 export function FormManagePasswordUpdate() {
 	const [showPassword, setShowPassword] = useState(false);
+	const { auth } = useAuth();
+	const accountHasPassword = hasPassword(auth);
 
 	const { formValues, errors, handleChange, pending } =
 		useWindowForm<PasswordUpdateFormValuesType>();
@@ -32,23 +41,27 @@ export function FormManagePasswordUpdate() {
 
 	return (
 		<>
-			<FormComponentPassword<PasswordUpdateFormValuesType>
-				labelText={translations['account.field.password_current']}
-				id={elementIds.passwordCurrent}
-				fieldName="password_current"
-				fieldValue={formValues.password_current ?? ''}
-				placeholderText={
-					translations['account.field.password_current_placeholder']
-				}
-				autoComplete="current-password"
-				disabled={pending}
-				onChange={(e) =>
-					handleChange('password_current', e.target.value)
-				}
-				error={errors.password_current}
-				showPassword={showPassword}
-				setShowPassword={setShowPassword}
-			/>
+			{accountHasPassword && (
+				<FormComponentPassword<PasswordUpdateFormValuesType>
+					labelText={translations['account.field.password_current']}
+					id={elementIds.passwordCurrent}
+					fieldName="password_current"
+					fieldValue={formValues.password_current ?? ''}
+					placeholderText={
+						translations[
+							'account.field.password_current_placeholder'
+						]
+					}
+					autoComplete="current-password"
+					disabled={pending}
+					onChange={(e) =>
+						handleChange('password_current', e.target.value)
+					}
+					error={errors.password_current}
+					showPassword={showPassword}
+					setShowPassword={setShowPassword}
+				/>
+			)}
 
 			<FormComponentPassword<PasswordUpdateFormValuesType>
 				labelText={translations['account.field.password_new']}
@@ -62,6 +75,10 @@ export function FormManagePasswordUpdate() {
 				onChange={(e) => handleChange('password_new', e.target.value)}
 				error={errors.password_new}
 				showPassword={showPassword}
+				// The visibility toggle sits on the first field shown
+				setShowPassword={
+					accountHasPassword ? undefined : setShowPassword
+				}
 			/>
 
 			<FormComponentPassword<PasswordUpdateFormValuesType>

@@ -16,11 +16,16 @@ const LANGUAGES = Object.values(LanguageEnum);
  * itself translated - an image kept only in the default language would break that pairing.
  */
 const ATTRIBUTE_FIELDS = {
-	title: 'required' as const,
 	description: 'optional' as const,
 };
 
-export function ManagerImagesArticle({ entries }: { entries: ArticleModel[] }) {
+export function ManagerImagesArticle({
+	uid,
+	entries,
+}: {
+	uid: string;
+	entries: ArticleModel[];
+}) {
 	const { auth } = useAuth();
 
 	const model = entries[0];
@@ -40,6 +45,7 @@ export function ManagerImagesArticle({ entries }: { entries: ArticleModel[] }) {
 			permissions={permissions}
 			attributeFields={ATTRIBUTE_FIELDS}
 			attributeLanguages={LANGUAGES}
+			windowUid={uid}
 		/>
 	);
 }

@@ -173,6 +173,7 @@
 		"col_vat": "TVA",
 		"col_total": "Total",
 		"line_discount": "Reducere -{{amount}}",
+		"line_option": "Include: {{option}}",
 		"total_discount": "Reduceri incluse",
 		"total_net": "Total fără TVA",
 		"total_vat": "TVA",

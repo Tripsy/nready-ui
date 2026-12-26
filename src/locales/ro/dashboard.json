@@ -54,7 +54,9 @@
 		"cart": "Coșuri",
 		"order": "Comenzi",
 		"shipping": "Expedieri",
-		"order-return": "Retururi"
+		"order-return": "Retururi",
+		"subscription": "Abonamente",
+		"subscription-plan": "Planuri de abonament"
 	},
 	"text": {
 		"showing_entries": "Se afișează {{first}} - {{last}} din {{total}} înregistrări",

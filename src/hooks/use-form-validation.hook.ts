@@ -15,7 +15,8 @@ import type {
 
 type UseFormValidationProps<FormValues extends FormValuesType> = {
 	formValues: FormValues;
-	validateForm: ValidateFormFnType<FormValues>;
+	/** Only the verdict is read here, so what the schema parses the values into is not constrained. */
+	validateForm: ValidateFormFnType<FormValues, unknown>;
 	debounceDelay?: number;
 	onValidation: (errors: FormErrorsType<FormValues>) => void;
 };

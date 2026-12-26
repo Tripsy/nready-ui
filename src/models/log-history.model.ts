@@ -39,6 +39,7 @@ export const LogHistoryEntities = [
 	'product',
 	'review',
 	'subscription',
+	'subscription_plan',
 	'template',
 	'term',
 	'user',

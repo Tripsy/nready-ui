@@ -3,6 +3,7 @@
 		"title": "Users - Dashboard | {{app_name}}"
 	},
 	"validation": {
+		"invalid_password_expire_at": "Enter a valid date and time",
 		"invalid_name": "Enter a name",
 		"invalid_email": "Enter a valid email address",
 		"invalid_password": "Set a password",
@@ -86,6 +87,7 @@
 		"tab_api": "API docs"
 	},
 	"field": {
+		"password_expire_at": "Password expires on",
 		"search": "Email / Name",
 		"status": "Status",
 		"role": "Role",
@@ -101,6 +103,7 @@
 		"updated_at": "Updated At"
 	},
 	"text": {
+		"password_expire_hint": "Optional. Past this date the password no longer signs in and the user must set a new one; from 3 days before, they are asked to change it. Saving a new password without a date clears it.",
 		"placeholder_password_confirm": "Password confirmation",
 		"entity_permissions_granted": "All '{{entity}}' permissions granted",
 		"entity_permissions_revoked": "All '{{entity}}' permissions revoked",

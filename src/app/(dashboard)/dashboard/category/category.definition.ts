@@ -548,7 +548,7 @@ export default async function dataSourceConfig(): Promise<
 				windowTitle: translations['attributes.title'],
 				windowComponent: ManagerAttributesCategory,
 				windowConfigProps: {
-					size: 'xl',
+					size: 'xl3',
 					closeOnBackdrop: true,
 					closeOnEscape: true,
 				},

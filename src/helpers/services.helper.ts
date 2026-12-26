@@ -103,6 +103,24 @@ export async function requestRestore<Entry extends { id: EntityId }>(
 	);
 }
 
+/**
+ * Merges the row `id` into `replacement_id`: everything pointing at it is moved over and it is
+ * deleted. The API checks both rows and answers 404 if either is gone.
+ */
+export async function requestReplace<Entry>(
+	dataSource: DataSourceKey,
+	id: EntityId,
+	replacement_id: EntityId,
+): Promise<ApiResponseFetch<Partial<Entry>>> {
+	return await new ApiRequest().doFetch(
+		`/${resolveRequestPath(dataSource)}/${id}/replace`,
+		{
+			method: 'PATCH',
+			body: JSON.stringify({ replacement_id }),
+		},
+	);
+}
+
 export async function requestUpdateStatus<
 	Entry extends { id: EntityId; status: string },
 >(

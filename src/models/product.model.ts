@@ -205,6 +205,15 @@ export type ProductVariantType = {
 };
 
 /**
+ * A withdrawn variant as `GET /products/:id/deleted-variants` returns it - the stored row, with
+ * its prices and axis values, in the shape the product read gives the live ones.
+ */
+export type ProductDeletedVariantType = ProductVariantType & {
+	id: EntityId;
+	deleted_at: string;
+};
+
+/**
  * An axis value as the public listing joins it: the stored ids, plus the term wording that turns
  * `43 -> 50` into "Storage: 512 gb". Only the requested language is joined, so `contents` holds
  * at most one row.

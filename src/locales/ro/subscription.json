@@ -1,0 +1,167 @@
+{
+	"meta": {
+		"title": "Abonamente - Dashboard | {{app_name}}"
+	},
+	"validation": {
+		"invalid_order_id": "Alege comanda pe care a fost cumpărat abonamentul",
+		"invalid_order_line_id": "Alege linia de comandă pentru abonament",
+		"invalid_start_at": "Data de început este invalidă",
+		"invalid_price": "Prețul trebuie să fie 0 sau mai mare, cu cel mult 2 zecimale",
+		"invalid_vat_rate": "Cota TVA trebuie să fie între 0 și 100, cu cel mult 2 zecimale",
+		"invalid_quantity": "Cantitatea trebuie să fie mai mare decât 0, cu cel mult 2 zecimale",
+		"invalid_grace_period": "Perioada de grație trebuie să fie un număr întreg de zile de la 0 la {{max}}",
+		"invalid_retry_count": "Reîncercările trebuie să fie un număr întreg de la 0 la {{max}}",
+		"invalid_retry_interval": "Zilele dintre reîncercări trebuie să fie un număr întreg de la 1 la {{max}}",
+		"invalid_auto_renew": "Valoare invalidă",
+		"invalid_notes": "Notele sunt prea lungi"
+	},
+	"error": {
+		"cannot_update_status": "Acest abonament s-a încheiat - nu mai este nimic de schimbat"
+	},
+	"status": {
+		"active": "Activ",
+		"paused": "Suspendat",
+		"canceled": "Anulat",
+		"expired": "Expirat",
+		"success": "Plătit",
+		"failed": "Neplătit",
+		"deleted": "Șters"
+	},
+	"action": {
+		"create": {
+			"title": "Pornește un abonament",
+			"label": "Adaugă",
+			"success": "Abonamentul a fost creat"
+		},
+		"update": {
+			"title": "Actualizează abonamentul - {{entry}}",
+			"label": "Actualizează",
+			"success": "Abonamentul a fost actualizat"
+		},
+		"delete": {
+			"title": "Șterge abonamentul - {{entry}}",
+			"label": "Șterge",
+			"success": "Abonamentul a fost șters",
+			"confirm": "Sigur vrei să ștergi acest abonament?"
+		},
+		"restore": {
+			"title": "Restaurează abonamentul - {{entry}}",
+			"label": "Restaurează",
+			"success": "Abonamentul a fost restaurat",
+			"confirm": "Restaurezi acest abonament? Este refuzat dacă linia de comandă a primit între timp alt abonament."
+		},
+		"view": {
+			"title": "Abonament - {{entry}}",
+			"label": "Vezi detalii"
+		},
+		"statusTransition": {
+			"title": "Suspendă, reia sau anulează - {{entry}}",
+			"label": "Schimbă statusul",
+			"success": "Statusul abonamentului a fost actualizat",
+			"success_ending": "Abonamentul se va încheia odată cu perioada curentă"
+		},
+		"guide": {
+			"title": "Cum funcționează abonamentele",
+			"label": "Ghid de utilizare"
+		}
+	},
+	"help": {
+		"intro": "Un abonament facturează din nou o linie de comandă în fiecare perioadă. Pornește când este confirmată o comandă ce conține o variantă cu plan de abonament și este reînnoit de sistem la sfârșitul fiecărei perioade.",
+		"step_1_title": "Cum pornește",
+		"step_1_body": "Confirmarea unei comenzi pornește un abonament pentru fiecare linie a cărei variantă are un plan activ. Prețul (înainte de reduceri), TVA-ul, cantitatea și toate setările de reînnoire sunt copiate la pornire, deci modificările ulterioare ale produsului sau ale planului nu îl afectează. Adaugă pornește unul manual dintr-o linie a unei comenzi confirmate sau finalizate; varianta are nevoie în continuare de un plan.",
+		"step_2_title": "Reînnoiri",
+		"step_2_body": "La sfârșitul unei perioade se emite o factură de reînnoire pentru următoarea, iar plățile nealocate ale clientului sunt aplicate pe ea. După plată, perioada avansează. Cât timp este neplătită, este verificată din nou la intervalul de reîncercare, apoi așteptată pe durata perioadei de grație; abonamentul expiră doar după ce ambele s-au epuizat. Fiecare încercare apare în detaliile abonamentului.",
+		"step_3_title": "Suspendare, reluare, anulare",
+		"step_3_body": "Suspendarea oprește reînnoirile până la reluare. Anularea lasă implicit perioada plătită să se încheie - abonamentul rămâne activ și se încheie odată cu perioada - sau îl încheie imediat. Se încheie oricum imediat dacă este suspendat, perioada sa a trecut sau o reînnoire este în curs de încasare.",
+		"step_4_title": "Corecturi",
+		"step_4_body": "Actualizarea corectează termenii copiați - ce facturează următoarea reînnoire - și setările de reînnoire. Debifarea reînnoirii automate are același efect ca anularea la sfârșitul perioadei. După încheiere se pot schimba doar notele, și doar atunci abonamentul poate fi șters.",
+		"note": "Căutarea folosește numărul abonamentului sau referința completă, de ex. S-7. Accesul la articolele pentru abonați urmează statusul: activ îl acordă, inclusiv pe durata reîncercărilor și a perioadei de grație.",
+		"tab_info": "Info",
+		"tab_api": "Documentație API"
+	},
+	"field": {
+		"search": "Număr abonament",
+		"id": "ID",
+		"reference": "Abonament",
+		"order": "Comandă",
+		"order_line": "Linie de comandă",
+		"variant": "Variantă",
+		"user_id": "Cont",
+		"status": "Status",
+		"price": "Preț (fără TVA)",
+		"vat_rate": "TVA %",
+		"quantity": "Cantitate",
+		"interval": "Se reînnoiește",
+		"start_at": "Data de început",
+		"current_period_start": "Început perioadă",
+		"current_period_end": "Sfârșit perioadă",
+		"next_billing_at": "Următoarea reînnoire",
+		"canceled_at": "Anulat la",
+		"ended_at": "Încheiat la",
+		"auto_renew": "Reînnoire automată",
+		"renewal_invoice_id": "Factură de reînnoire",
+		"retry_attempts": "Încercări eșuate",
+		"retry_count": "Reîncercări",
+		"retry_interval": "Zile între reîncercări",
+		"grace_period": "Perioadă de grație (zile)",
+		"notes": "Note interne",
+		"attempt": "Încercare",
+		"period_end": "Pentru perioada care se încheie la",
+		"recorded_at": "Înregistrat la",
+		"invoice": "Factură",
+		"fail_reason": "Motiv",
+		"created_at": "Creat la",
+		"updated_at": "Actualizat la",
+		"deleted_at": "Șters la"
+	},
+	"section": {
+		"info": "Info",
+		"terms": "Termeni",
+		"period": "Perioadă",
+		"renewal": "Reînnoire",
+		"evidence": "Încercări de reînnoire",
+		"timestamps": "Date"
+	},
+	"enum": {
+		"interval_unit": {
+			"day": "zi(le)",
+			"week": "săptămână(i)",
+			"month": "lună(i)",
+			"year": "an(i)"
+		}
+	},
+	"text": {
+		"every": "La fiecare {{count}} {{unit}}",
+		"days_value": "{{days}} zile",
+		"attempts_value": "{{attempts}} din {{count}} reîncercări",
+		"ends_with_period": "Se încheie odată cu perioada",
+		"no_account": "Fără cont",
+		"no_renewal": "Niciuna deschisă",
+		"loading_evidence": "Se încarcă încercările de reînnoire...",
+		"no_evidence": "Nicio încercare de reînnoire încă.",
+		"yes": "Da",
+		"no": "Nu",
+		"renewing": "Se reînnoiește",
+		"not_renewing": "Nu se reînnoiește",
+		"create_hint": "Pornește un abonament dintr-o linie a unei comenzi confirmate sau finalizate. Varianta are nevoie de un plan de abonament, iar linia să nu aibă deja un abonament.",
+		"pick_order_first": "Alege mai întâi comanda - liniile ei sunt afișate aici.",
+		"loading_lines": "Se încarcă liniile comenzii...",
+		"no_lines": "Această comandă nu are nicio linie pentru care se poate porni un abonament.",
+		"placeholder_start_at": "Astăzi",
+		"placeholder_notes": "Nu este afișat clientului",
+		"price_hint": "Aceștia sunt termenii copiați la pornirea abonamentului - următoarea reînnoire îi facturează.",
+		"counts_hint": "0 - {{max}}",
+		"ended_locked": "Acest abonament s-a încheiat - se pot schimba doar notele.",
+		"auto_renew_hint": "Debifat, abonamentul se încheie odată cu perioada curentă.",
+		"change_status_to": "Ce se întâmplă cu acest abonament:",
+		"already_ending": "Se va încheia odată cu perioada curentă",
+		"move_pause": "Suspendă",
+		"move_resume": "Reia",
+		"move_cancel_at_period_end": "Anulează la sfârșitul perioadei",
+		"move_cancel_now": "Anulează acum",
+		"pause_effect": "Oprește reînnoirile până la reluare. O reînnoire în curs de încasare este preluată din nou la reluare.",
+		"resume_effect": "Reînnoirile pornesc din nou. Dacă perioada a expirat în timpul suspendării, una nouă este facturată imediat.",
+		"cancel_at_period_end_effect": "Perioada plătită se încheie și nimic nu o mai reînnoiește. Se încheie imediat dacă o reînnoire este în curs de încasare.",
+		"cancel_now_effect": "Încheie abonamentul imediat. Nu se mai facturează nimic."
+	}
+}

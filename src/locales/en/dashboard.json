@@ -54,7 +54,9 @@
 		"cart": "Carts",
 		"order": "Orders",
 		"shipping": "Shipments",
-		"order-return": "Returns"
+		"order-return": "Returns",
+		"subscription": "Subscriptions",
+		"subscription-plan": "Subscription plans"
 	},
 	"text": {
 		"showing_entries": "Showing {{first}} to {{last}} of {{total}} entries",

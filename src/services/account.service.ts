@@ -181,15 +181,17 @@ export async function requestEmailConfirmSend(
 	});
 }
 
+/**
+ * Confirms a registration or email-update link. A registration confirmed while signed out also
+ * returns `token` - a new session, which `requestCreateSession` turns into the cookie.
+ * Never cached: the call is single-use and its answer can carry a session token.
+ */
 export async function requestEmailConfirm(
 	token: string,
-): Promise<ApiResponseFetch<null>> {
-	return await new ApiRequest()
-		.setRequestMode('remote-api')
-		.doFetch(`/account/email-confirm/${token}`, {
-			method: 'POST',
-			next: { revalidate: 3600 },
-		});
+): Promise<ApiResponseFetch<{ token: string } | null>> {
+	return await new ApiRequest().doFetch(`/account/email-confirm/${token}`, {
+		method: 'POST',
+	});
 }
 
 export async function requestGetSessions(): Promise<AuthTokenType[]> {
