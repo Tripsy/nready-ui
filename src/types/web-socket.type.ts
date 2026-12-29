@@ -1,6 +1,2 @@
 export type WsStatus =
-	| 'connecting'
-	| 'connected'
-	| 'disconnected'
-	| 'error'
-	| 'terminated';
+	'connecting' | 'connected' | 'disconnected' | 'error' | 'terminated';

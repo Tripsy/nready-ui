@@ -122,8 +122,7 @@ export const CHECKOUT_NOTES_MAX = 500;
 
 /** Which billing entry the editor is open for, or `null` while the shopper only picks one. */
 export type BillingEditor =
-	| { mode: 'create' }
-	| { mode: 'edit'; clientId: EntityId };
+	{ mode: 'create' } | { mode: 'edit'; clientId: EntityId };
 
 /**
  * The billing editor's fields, as typed. Strings throughout - an empty field is `''` here and

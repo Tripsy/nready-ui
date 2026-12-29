@@ -34,7 +34,8 @@ the three runtime entry points (`src/sentry.server.config.ts`, `src/sentry.edge.
 `catch` and so are invisible to `logger`. Everything is gated on `NEXT_PUBLIC_SENTRY_DSN` - empty
 means no `init` at all. Client events tunnel through `/sentry-tunnel` on this origin (set in
 `next.config.ts`) to survive ad blockers; that path deliberately sits outside `/api/`, so the
-CSRF gate in `proxy.ts` does not apply and it matches no entry in `routes.setup.ts`.
+CSRF gate in `proxy.ts` does not apply and it matches no entry in `routes.setup.ts`. The server SDK
+answers it, so without a DSN the path is a 404.
 Session replay is off on purpose - bundle weight, and it records user/client input.
 
 ## What may go in a log context
@@ -42,6 +43,7 @@ Session replay is off on purpose - bundle weight, and it records user/client inp
 The third argument of a `logger` call is shipped to Sentry as
 `extra` (or as breadcrumb `data`), so it leaves the browser. Pass identifiers and shapes, never
 records or secrets: `{ key }`, `{ uid }`, `{ payloadLength }` - not the payload, not a user row.
-`sendDefaultPii` is off, and `beforeSend`/`beforeBreadcrumb` in `sentry.setup.ts` redact keys
-matching `/password|token|secret|authorization|cookie|credential/i`, but that is a backstop for
-the call site that slips through, not permission to rely on it.
+Every `dataCollection` category is off (an omitted one is collected by default), and
+`beforeSend`/`beforeBreadcrumb` in `sentry.setup.ts` redact keys matching
+`/password|token|secret|authorization|cookie|credential/i`, but that is a backstop for the call
+site that slips through, not permission to rely on it.

@@ -1,8 +1,5 @@
 export type ApiRequestMode =
-	| 'same-site'
-	| 'use-proxy'
-	| 'remote-api'
-	| 'custom';
+	'same-site' | 'use-proxy' | 'remote-api' | 'custom';
 
 export type ApiResponseFetch<T> =
 	| {

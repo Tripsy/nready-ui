@@ -32,8 +32,7 @@ export type UpdateFunctionType<Model, Params> = (
 ) => Promise<ApiResponseFetch<Partial<Model>>>;
 
 export type FormOperationFunctionType<Entry, Params> =
-	| CreateFunctionType<Entry, Params>
-	| UpdateFunctionType<Entry, Params>;
+	CreateFunctionType<Entry, Params> | UpdateFunctionType<Entry, Params>;
 
 export type DeleteMultipleFunctionType = (
 	ids: EntityId[],
@@ -44,8 +43,7 @@ export type RestoreMultipleFunctionType = (
 ) => Promise<ApiResponseFetch<null>>;
 
 export type ActionOperationMultipleFunctionType =
-	| DeleteMultipleFunctionType
-	| RestoreMultipleFunctionType;
+	DeleteMultipleFunctionType | RestoreMultipleFunctionType;
 
 export type DeleteSingleFunctionType<Entry> = (
 	entry: Entry,
@@ -56,8 +54,7 @@ export type RestoreSingleFunctionType<Entry> = (
 ) => Promise<ApiResponseFetch<null>>;
 
 export type ActionOperationSingleFunctionType<Entry> =
-	| DeleteSingleFunctionType<Entry>
-	| RestoreSingleFunctionType<Entry>;
+	DeleteSingleFunctionType<Entry> | RestoreSingleFunctionType<Entry>;
 
 export type OperationFunctionType<Entry, Params> =
 	| FormOperationFunctionType<Entry, Params>

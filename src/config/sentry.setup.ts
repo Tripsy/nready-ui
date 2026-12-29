@@ -28,6 +28,9 @@ const REDACTED_CONTEXT_PATTERN =
 
 const REDACTED_PLACEHOLDER = '[redacted]';
 
+/** An absolute or root-relative URL that carries a query string. */
+const URL_WITH_QUERY = /^(?:https?:\/)?\/\S*\?/;
+
 function redactByKey(
 	values: Record<string, unknown> | undefined,
 ): Record<string, unknown> | undefined {
@@ -51,10 +54,23 @@ export function sentryInitOptions(): Sentry.NodeOptions &
 		environment: Configuration.environment(),
 		tracesSampleRate: Configuration.get('sentry.tracesSampleRate'),
 
-		// Off deliberately. The default would attach IP addresses and request headers to
-		// every event, and this app handles user and client records - anything Sentry
-		// needs for triage should be an explicit `context` on the log call instead.
-		sendDefaultPii: false,
+		// Off deliberately, category by category: an omitted one is collected by default. This
+		// app handles user and client records - anything Sentry needs for triage should be an
+		// explicit `context` on the log call instead.
+		dataCollection: {
+			userInfo: false,
+			cookies: false,
+			httpHeaders: false,
+			httpBodies: [],
+			urlQueryParams: false,
+			graphQL: { document: false, variables: false },
+			genAI: { inputs: false, outputs: false },
+			mcp: { inputs: false, outputs: false },
+			databaseQueryData: false,
+			queues: false,
+			// Local variables in a stack frame hold the very records the rest keeps out
+			stackFrameVariables: false,
+		},
 
 		// The SDK's own console chatter, not ours.
 		debug: false,
@@ -63,6 +79,19 @@ export function sentryInitOptions(): Sentry.NodeOptions &
 			event.extra = redactByKey(event.extra);
 
 			return event;
+		},
+
+		// `urlQueryParams` above does not reach every span attribute: Next's own `http.target`
+		// and the browser's `browser.script.invoker` keep the full URL, and the OAuth callback
+		// carries its code in the query string.
+		beforeSendSpan: (span) => {
+			for (const [key, value] of Object.entries(span.attributes)) {
+				if (typeof value === 'string' && URL_WITH_QUERY.test(value)) {
+					span.attributes[key] = value.split('?')[0];
+				}
+			}
+
+			return span;
 		},
 
 		// Breadcrumbs carry `context` from `debug`/`info` entries and ship attached to the

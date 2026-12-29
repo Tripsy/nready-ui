@@ -1,9 +1,16 @@
 allowBuilds:
-  # Its postinstall downloads the sentry-cli binary, which is what uploads source maps
-  # during `next build`. Without it, production stack traces stay minified.
-  '@sentry/cli': true
-  sharp: true
+    sharp: true
 onlyBuiltDependencies:
-  - '@tailwindcss/oxide'
-  - sharp
-  - unrs-resolver
+    - "@tailwindcss/oxide"
+    - sharp
+    - unrs-resolver
+# Security fixes the dependents' own ranges already allow but the lockfile does not pick up. Each
+# stays within the major its dependents ask for: `domutils` is under `sanitize-html`, the rest under
+# the build tools (webpack below `@sentry/nextjs`, tailwind, babel). Drop an entry once `pnpm audit`
+# is clean without it.
+overrides:
+    "domutils@4": ^4.0.3
+    "fast-uri@3": ^3.1.9
+    "semver@6": ^6.3.2
+    "source-map-js@1": ^1.2.2
+    "terser@5": ^5.51.4

@@ -14,6 +14,7 @@ This boilerplate provides an authentication system (login, register, recover pas
 and includes an administration dashboard.
 
 This project is still a work in progress, and the next goals are:
+
 - Include additional [NReady](https://github.com/Tripsy/nready-api) features in the administration dashboard
 
 Meanwhile, we're open to suggestions / feedback, and if you find this project useful, please consider giving it a star ⭐
@@ -21,16 +22,19 @@ Meanwhile, we're open to suggestions / feedback, and if you find this project us
 # 🚀 Tech Stack
 
 ## Core
-- Language: TypeScript 5.9
-- Runtime Environment: Node.js 22
-- Runtime: React 19.2
-- Framework: Next.js 16.2
+
+- Language: TypeScript 7.1
+- Runtime Environment: Node.js 24
+- Runtime: React 19.3
+- Framework: Next.js 16.5
 
 ## Code Quality
+
 - Linting & Formatting: Biome (also checks circular dependencies)
-- Validation: Zod 4.3
+- Validation: Zod 4.6
 
 ## Infrastructure
+
 - Containerization: Docker
 - Security: rate limiting, input validation
 
@@ -52,14 +56,14 @@ Meanwhile, we're open to suggestions / feedback, and if you find this project us
 
 - [x] Auth system: login, register, logout, password recover / reset, email confirmation, email change
 - [x] Social login (OAuth authorization-code flow) with per-provider client ids; linking / unlinking
-    handled from the account page
+      handled from the account page
 - [x] Account self-service (`/account/me`): profile edit, password update, email update, account
-    delete, active session (auth token) list with per-session revoke
+      delete, active session (auth token) list with per-session revoke
 - [x] Articles: listing, category listing and article page (`/articles/:category/:slug`)
 - [x] Comments, ratings and complaint (report) widgets on public content, with comment permalinks
-    (`/comments/:id`) and tokenized email unsubscribe - no account required
+      (`/comments/:id`) and tokenized email unsubscribe - no account required
 - [x] Products: category listing (the catalog listing itself is a placeholder until the backend
-    exposes a public endpoint)
+      exposes a public endpoint)
 
 ### Dashboard
 
@@ -68,7 +72,7 @@ detail/edit window - gated per user by the backend permission map.
 
 - [x] Financial: client, cash-flow, discount, vendor
 - [x] Content: place, brand, category (incl. tree + manual ordering), term, image (upload / order,
-    local or S3 storage)
+      local or S3 storage)
 - [x] Logistics: address, carrier
 - [x] Publishing: article (incl. ordering), rating, comment, complaint
 - [x] Settings: template, document-series
@@ -77,7 +81,7 @@ detail/edit window - gated per user by the backend permission map.
 
 ### Cross-cutting
 
-- [x] Route access declared centrally 
+- [x] Route access declared centrally
 - [x] CSRF gate on every mutating `/api/*` request; httpOnly session cookie
 - [x] i18n (en, ro) with per-language locale files
 - [x] Light / dark theme, responsive layout
@@ -93,6 +97,7 @@ For configuration refer to this guide:
 [How to Edit the Host File on macOS](https://phoenixnap.com/kb/mac-hosts-file)
 
 ### 2. Initialize Docker container
+
 Start the Docker container using the following command:
 
 ```
@@ -100,6 +105,7 @@ docker compose up
 ```
 
 ### 3. Connect to the Docker container
+
 Once the container is running, connect to it with:
 
 ```
@@ -107,6 +113,7 @@ docker exec -it nready-ui.test /bin/bash
 ```
 
 ### 4. Install dependencies inside the container
+
 Run the following command to install project dependencies:
 
 ```
@@ -116,6 +123,7 @@ $ pnpm install
 ### 5. Configure environment variables
 
 Copy the `.env.example` file to `.env` and update the variables:
+
 ```bash
 cp .env.example .env
 ```
@@ -150,8 +158,8 @@ server quitting silently. Confirm with:
 docker inspect nready-ui.test --format '{{.State.OOMKilled}}'
 ```
 
-Run `pnpm run clean` and restart. `experimental.turbopackMemoryLimit` in `next.config.ts` caps
-`Turbopack` own memory, but not what the cache grows to on disk.
+Run `pnpm run clean` and restart. `experimental.turbopackMemoryEviction` in `next.config.ts` keeps
+`Turbopack` own memory down, but not what the cache grows to on disk.
 
 Also avoid running `pnpm run build` or `tsc` while the dev server is up - there is not enough
 room in the container for both, and it is usually the dev server that gets killed.
@@ -238,7 +246,7 @@ room in the container for both, and it is usually the dev server that gets kille
 - [zod](https://zod.dev) - TypeScript-first schema validation with static type inference
 - [ioredis](https://github.com/luin/ioredis) - Robust Redis client for Node.js
 - [dayjs](https://day.js.org/) - Parses, validates, manipulates, and displays dates and times
-- [TanStack  Query](https://tanstack.com/query/latest) - Powerful asynchronous state management, server-state utilities and data fetching
+- [TanStack Query](https://tanstack.com/query/latest) - Powerful asynchronous state management, server-state utilities and data fetching
 
 Dev only:
 
@@ -261,15 +269,15 @@ Files are stored, read and removed by **nready-api** (`POST /images/upload`,
 the API's disk (`IMAGE_STORAGE=local`, under its `storage/uploads`). Production uses a
 **private** bucket, with two ways in:
 
-| Images | Served by | Access |
-|---|---|---|
-| Public sections - `product`, `product_variant`, `article` (`PUBLIC_IMAGE_SECTIONS`) | CloudFront, stable URL, cached for a year | anyone |
-| Every other section (`brand`, `category`, ...) | `/api/proxy/images/:id/file` -> presigned S3 URL, 5 minutes | `read` permission on the section |
+| Images                                                                              | Served by                                                   | Access                           |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------- |
+| Public sections - `product`, `product_variant`, `article` (`PUBLIC_IMAGE_SECTIONS`) | CloudFront, stable URL, cached for a year                   | anyone                           |
+| Every other section (`brand`, `category`, ...)                                      | `/api/proxy/images/:id/file` -> presigned S3 URL, 5 minutes | `read` permission on the section |
 
 Keys are `<section>/<entity_id>/<uuid>.<ext>`, so the section is the first path segment - which is
 what both the bucket policy below and `showImage()` key on.
 
-**1. Bucket.** Create it with *Block all public access* on, no static website hosting. Nothing
+**1. Bucket.** Create it with _Block all public access_ on, no static website hosting. Nothing
 reaches it anonymously.
 
 **2. App permissions.** The API uploads, deletes and signs reads. Give its instance role (or the
@@ -277,6 +285,7 @@ user behind its `AWS_ACCESS_KEY_ID`) `s3:PutObject`, `s3:DeleteObject` and `s3:G
 `arn:aws:s3:::<bucket>/*`. The UI needs no AWS access at all.
 
 **3. CloudFront distribution.**
+
 - Origin: the bucket's REST endpoint (`<bucket>.s3.<region>.amazonaws.com`), not a website endpoint
 - Origin access: **Origin Access Control**, signing requests always
 - Viewer protocol policy: redirect HTTP to HTTPS; allowed methods `GET, HEAD`
@@ -287,29 +296,30 @@ CloudFront URL for a private section answers 403:
 
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "CloudFrontReadsPublicImages",
-      "Effect": "Allow",
-      "Principal": { "Service": "cloudfront.amazonaws.com" },
-      "Action": "s3:GetObject",
-      "Resource": [
-        "arn:aws:s3:::<bucket>/product/*",
-        "arn:aws:s3:::<bucket>/product_variant/*",
-        "arn:aws:s3:::<bucket>/article/*"
-      ],
-      "Condition": {
-        "StringEquals": {
-          "AWS:SourceArn": "arn:aws:cloudfront::<account-id>:distribution/<distribution-id>"
-        }
-      }
-    }
-  ]
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "CloudFrontReadsPublicImages",
+			"Effect": "Allow",
+			"Principal": { "Service": "cloudfront.amazonaws.com" },
+			"Action": "s3:GetObject",
+			"Resource": [
+				"arn:aws:s3:::<bucket>/product/*",
+				"arn:aws:s3:::<bucket>/product_variant/*",
+				"arn:aws:s3:::<bucket>/article/*"
+			],
+			"Condition": {
+				"StringEquals": {
+					"AWS:SourceArn": "arn:aws:cloudfront::<account-id>:distribution/<distribution-id>"
+				}
+			}
+		}
+	]
 }
 ```
 
 **5. Configuration.**
+
 - API runtime (nready-api `.env`): `IMAGE_STORAGE=s3`, `AWS_S3_BUCKET`, `AWS_REGION`
 - UI build arg: `NEXT_PUBLIC_IMAGES_CDN_URL=https://<distribution>.cloudfront.net` (no trailing slash).
   `next.config.ts` turns it into `images.remotePatterns`, so `next/image` resizes and converts
@@ -318,14 +328,16 @@ CloudFront URL for a private section answers 403:
   there and redeploy - the image has to be rebuilt to pick it up
 
 **6. Verify** after the first deploy:
+
 - a product image URL on the storefront points at the distribution and answers `200` signed out
 - the same distribution answers `403` for a private section's key (`/brand/...`)
 - a brand or category image in the dashboard still loads through `/api/proxy/images/:id/file`
 
 Notes:
+
 - Uploads carry `Cache-Control: public, max-age=31536000, immutable` - a key is never rewritten,
   a replaced image is a new key. A deleted image can stay in CloudFront's cache until it expires;
   invalidate `/<key>` if it must disappear at once
 - **Making another section public** means adding it to `PUBLIC_IMAGE_SECTIONS`
-  in both `src/models/image.model.ts` and nready-api's `image.entity.ts`, *and* its prefix to the
+  in both `src/models/image.model.ts` and nready-api's `image.entity.ts`, _and_ its prefix to the
   bucket policy - any one alone serves 403s

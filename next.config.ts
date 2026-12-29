@@ -1,4 +1,4 @@
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 
 /*
@@ -16,24 +16,26 @@ const nextConfig: NextConfig = {
 	output: 'standalone', // Recommended for Amplify
 	allowedDevOrigins: ['nready-ui.test'],
 	// reactStrictMode: false,
+	// With this or `experimental.agentUpgrade` on, `next dev` writes an AGENTS.md at the root on
+	// every start. Agents read .claude/CLAUDE.md here.
+	agentRules: false,
 	experimental: {
 		// nodeMiddleware: true,
 
 		/*
-		 * Keep Turbopack under the container's 4g `mem_limit` (docker-compose.yml).
-		 * Without a target it grows until the cgroup OOM killer SIGKILLs next-server -
-		 * which looks like the dev server silently exiting, with nothing in the log.
+		 * Keep Turbopack under the container's `mem_limit` (docker-compose.yml). Past it the
+		 * cgroup OOM killer SIGKILLs next-server - which looks like the dev server silently
+		 * exiting, with nothing in the log.
 		 *
-		 * 2 GiB, not 3: at 3 the container idled at ~85% of its limit with the dev server
-		 * doing nothing, leaving under a gigabyte for the Node process around Turbopack's
-		 * arena - close enough to the ceiling that an ordinary recompile spike was landing
-		 * as exit 137. The cost is recompile speed on a cold page graph.
+		 * `full` drops what it can on every save to the disk cache. The default, `auto`, waits
+		 * for memory pressure reported by the operating system, which in Docker is the whole VM
+		 * and not this container. The cost is recompile speed on a cold page graph.
 		 *
-		 * Note this bounds memory, not the on-disk `.next/dev/cache`, which still grows
-		 * across sessions - `pnpm run clean` drops it, but it does not move the numbers
-		 * above: measured 87% before a clean and 85% after, idle.
+		 * Development only, and it bounds memory, not the on-disk `.next/dev/cache`, which still
+		 * grows across sessions - `pnpm run clean` drops it.
 		 */
-		turbopackMemoryLimit: 2 * 1024 * 1024 * 1024,
+		turbopackMemoryEviction: 'full',
+		agentUpgrade: false,
 	},
 };
 
@@ -49,13 +51,14 @@ export default withSentryConfig(nextConfig, {
 		// Maps are uploaded to Sentry, then removed from the output. `output: 'standalone'`
 		// would otherwise ship them into the image, where they are publicly fetchable and
 		// hand anyone the unminified source.
-		deleteSourcemapsAfterUpload: true,
+		delete: true,
 	},
 
 	// Client events POST to this app's own origin, which then forwards them. Ad blockers
 	// routinely drop requests to sentry.io outright, and a report that never arrives is
 	// indistinguishable from no error. The route is outside `/api/`, so the CSRF gate in
-	// `src/proxy.ts` does not apply, and a same-origin POST satisfies its origin check.
+	// `src/proxy.ts` does not apply, and a same-origin POST satisfies its origin check. The
+	// server SDK answers it, so the path is a 404 wherever `Sentry.init` does not run (no DSN).
 	tunnelRoute: '/sentry-tunnel',
 
 	// Covers bundles Next emits outside the default upload scope, so a stack trace through
