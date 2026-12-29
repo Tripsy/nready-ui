@@ -97,8 +97,7 @@ const TRANSLATION_KEYS = [
  * to rather than revealing through a different status.
  */
 type ProductResult =
-	| { status: 'ok'; entry: ProductPublicModel }
-	| { status: 'unavailable' };
+	{ status: 'ok'; entry: ProductPublicModel } | { status: 'unavailable' };
 
 type Props = {
 	params: Promise<{ slug: string }>;

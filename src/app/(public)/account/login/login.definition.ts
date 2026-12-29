@@ -45,13 +45,10 @@ export type LoginFormValuesType = {
 };
 
 export type LoginSituationType =
-	| FormSituationType
-	| 'maxActiveSession'
-	| 'pendingAccount';
+	FormSituationType | 'maxActiveSession' | 'pendingAccount';
 
 export type LoginApiResponseType =
-	| { token: string }
-	| { authTokens: AuthTokenType[] };
+	{ token: string } | { authTokens: AuthTokenType[] };
 
 export type LoginStateType = {
 	values: LoginFormValuesType;

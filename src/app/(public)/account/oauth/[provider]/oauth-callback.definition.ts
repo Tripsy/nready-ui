@@ -20,10 +20,7 @@ export type OAuthCallbackTranslations = Record<
 >;
 
 export type OAuthCallbackSituationType =
-	| 'pending'
-	| 'success'
-	| 'error'
-	| 'maxActiveSession';
+	'pending' | 'success' | 'error' | 'maxActiveSession';
 
 export type OAuthCallbackStateType = {
 	situation: OAuthCallbackSituationType;

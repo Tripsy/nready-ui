@@ -5,10 +5,11 @@ Started as a copy of `../star-ui` (the frontend for `star-api`) with the fleet/C
 
 ## TypeScript version
 
-**TypeScript stays on 6.x.** Next 16 rejects TS 7 at startup ("does not provide the compiler
-API required by Next.js") and the dev server never comes up - the failure looks like a
-hanging browser tab, not a version error. Do not bump the major without checking Next
-supports it first.
+**TypeScript 7, checked through its CLI.** TypeScript 7 has no JavaScript compiler API, so
+`next build` type-checks by running the project's `tsc` (`experimental.useTypeScriptCli`, on by
+default). Do not set it to `false`: the build then fails with "does not provide
+the compiler API required by Next.js". A tool that imports `typescript` as a library needs
+version 6 beside it, as `../nready-api` does for ts-jest.
 
 ## Role
 

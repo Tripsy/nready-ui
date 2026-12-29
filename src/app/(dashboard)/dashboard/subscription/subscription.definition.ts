@@ -76,9 +76,7 @@ const validatorMessages = [
 ] as const;
 
 type CountMessage =
-	| 'invalid_grace_period'
-	| 'invalid_retry_count'
-	| 'invalid_retry_interval';
+	'invalid_grace_period' | 'invalid_retry_count' | 'invalid_retry_interval';
 
 type AmountMessage = 'invalid_price' | 'invalid_vat_rate' | 'invalid_quantity';
 

@@ -7,11 +7,7 @@ import type { PageMeta } from '@/types/page-meta.type';
 // missing CSRF token - any form can hit it, which is why it lives here rather than in a
 // per-flow union.
 export type FormSituationType =
-	| 'success'
-	| 'failedValidation'
-	| 'serverError'
-	| 'csrfError'
-	| null;
+	'success' | 'failedValidation' | 'serverError' | 'csrfError' | null;
 
 type FormValueType =
 	| string
@@ -52,8 +48,7 @@ export type ValidatorOutput<V, K extends keyof V> = V[K] extends z.ZodTypeAny
 		: never;
 
 export type ValidateFormReturnType<FormValues> =
-	| ZodSafeParseSuccess<FormValues>
-	| ZodSafeParseError<FormValues>;
+	ZodSafeParseSuccess<FormValues> | ZodSafeParseError<FormValues>;
 
 export type ValidateFormFnType<FormValues, ValidatedValues = FormValues> = (
 	values: FormValues,
